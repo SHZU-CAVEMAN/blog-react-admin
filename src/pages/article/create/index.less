@@ -1,3 +1,36 @@
+.article-create-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding-bottom: 1vh;
+}
+
+/* 让当前页面撑满内容区，供内部 flex 布局计算剩余高度 */
+.body-content-page > .keep-alive-page.active:has(.article-create-page) {
+    height: 100%;
+}
+
+.article-create-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.article-create-editor-item {
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 0;
+}
+
+.article-create-editor-item .ant-form-item-row,
+.article-create-editor-item .ant-form-item-control,
+.article-create-editor-item .ant-form-item-control-input,
+.article-create-editor-item .ant-form-item-control-input-content {
+    height: 100%;
+}
+
 .article-md-editor {
     border: 1px solid #d9d9d9;
     border-radius: 10px;

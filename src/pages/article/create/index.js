@@ -19,7 +19,7 @@ const ArticleMarkdownEditor = memo(({ value, onChange }) => (
     className="article-md-editor"
     value={value}
     onChange={onChange}
-    height={400}
+    height="100%"
   />
 ));
 
@@ -329,9 +329,9 @@ const ArticleCreate = () => {
   };
 
   return (
-    <div data-color-mode="light">
+    <div data-color-mode="light" className="article-create-page">
       <ArticleRouteObserver onChange={handleRouteChange} />
-      <Form form={form} layout="vertical">
+      <Form form={form} layout="vertical" className="article-create-form">
               <Drawer
                 title={routeArticleId ? `编辑文章 #${routeArticleId}` : '文章信息表'}
                 placement="right"
@@ -388,7 +388,7 @@ const ArticleCreate = () => {
             文章信息
           </Button>
         </Form.Item>
-        <Form.Item>
+        <Form.Item className="article-create-editor-item">
           <ArticleMarkdownEditor
             value={content}
             onChange={setContent}
