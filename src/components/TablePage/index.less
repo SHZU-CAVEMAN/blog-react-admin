@@ -45,21 +45,19 @@
     flex: 0 1 auto;
     min-height: 0;
     overflow: auto;
-    padding: 0;
-    border-radius: 6px;
     background: #fff;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
-.table-page-body .ant-table {
-    background: transparent;
-}
-
+/* 表头吸顶；表头颜色、圆角、单元格间距由 App.js 的 Table 组件 token 统一控制 */
 .table-page-body .ant-table-thead > tr > th {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: #e8e8e8 !important;
+}
+
+.table-page-body .ant-table {
+    background: transparent;
 }
 
 .table-page-footer {
@@ -72,9 +70,4 @@
 body.theme-dark .table-page-body {
     background: #38414b;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-}
-
-body.theme-dark .table-page-body .ant-table-thead > tr > th {
-    background: #2f3741 !important;
-    color: #e9eaec !important;
 }

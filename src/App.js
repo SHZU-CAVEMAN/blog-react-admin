@@ -22,6 +22,14 @@ const AppContent = () => {
               colorTextBase: '#e9eaec',
             }
           : {},
+        components: {
+          Table: {
+            headerBg: isDark ? '#2f3741' : '#e8e8e8',
+            headerColor: isDark ? '#e9eaec' : '#1f1f1f',
+            headerBorderRadius: 0,
+            cellPaddingInlineSM: 16,
+          },
+        },
       }}
     >
       <RouterProvider router={AppRouter}/>
