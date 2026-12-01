@@ -6,6 +6,7 @@ import { Form, Button ,Drawer, message } from 'antd';
 import { getCategoryList } from '@/api/category';
 import { addArticle, updateArticle, getArticleById, publishArticle } from '@/api/article';
 import ArticleBaseFields from '@/components/ArticleBaseFields';
+import { useThemeMode } from '@/config/themeContext';
 import './index.less';
 
 const ARTICLE_CACHE_PREFIX = 'article:create:cache:'; // 后端文章缓存 key 前缀
@@ -60,6 +61,7 @@ const isArticleChanged = (current, baseline) => (
 );
 
 const ArticleCreate = () => {
+  const { isDark } = useThemeMode();
   const [content, setContent] = useState('**Hello Markdown**');
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [submittingAction, setSubmittingAction] = useState(''); // 当前提交动作：'add' | 'update' | 'publish'
@@ -329,7 +331,7 @@ const ArticleCreate = () => {
   };
 
   return (
-    <div data-color-mode="light" className="article-create-page">
+    <div data-color-mode={isDark ? 'dark' : 'light'} className="article-create-page">
       <ArticleRouteObserver onChange={handleRouteChange} />
       <Form form={form} layout="vertical" className="article-create-form">
               <Drawer

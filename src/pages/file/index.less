@@ -34,6 +34,10 @@ html, body {
   flex-direction: column;
 }
 
+.file-image-preview {
+  background: #fafafa;
+}
+
 .file-page-sidebar-header {
   display: flex;
   align-items: center;
@@ -91,4 +95,25 @@ html, body {
 .file-page-scroll-panel::-webkit-scrollbar-thumb {
   background-color: #b4b4b4;
   border-radius: 3px;
+}
+
+body.theme-dark .file-page-card .ant-card-body {
+  background: transparent;
+}
+
+body.theme-dark .file-page-sidebar-card {
+  border-color: #4a5561;
+  background: #38414b;
+}
+
+body.theme-dark .file-page-sidebar-header {
+  border-bottom-color: #4a5561;
+}
+
+body.theme-dark .file-page-toolbar {
+  background: #38414b;
+}
+
+body.theme-dark .file-image-preview {
+  background: #2f3741;
 }

@@ -89,7 +89,7 @@ const FileImageCard = memo(({
       bodyStyle={{ padding: 12 }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#fafafa', borderRadius: 6, padding: 8 }}>
+        <div className="file-image-preview" style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', borderRadius: 6, padding: 8 }}>
           <Image
             src={record.url}
             alt={record.name}
