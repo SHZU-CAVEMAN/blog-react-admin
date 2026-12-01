@@ -33,7 +33,7 @@ jobs:
 
       # 上传打包产物到服务器
       - name: Upload build to server
-        uses: appleboy/scp-action@master
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SERVER_IP }}
           port: ${{ secrets.SSH_PORT }}
