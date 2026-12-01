@@ -1,0 +1,195 @@
+.home-page {
+  padding: 4px;
+}
+
+.home-page .ant-card-body {
+  padding: 12px 14px;
+}
+
+.home-stat-row {
+  margin-bottom: 16px;
+}
+
+.home-stat-card {
+  height: 100%;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.home-stat-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-stat-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 18px;
+}
+
+.home-stat-content {
+  min-width: 0;
+}
+
+.home-stat-label {
+  margin-bottom: 2px;
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.home-stat-value {
+  color: #1f1f1f;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-stat-card-blue .home-stat-icon {
+  background: #e6f4ff;
+  color: #1677ff;
+}
+
+.home-stat-card-green .home-stat-icon {
+  background: #f0fff4;
+  color: #52c41a;
+}
+
+.home-stat-card-red .home-stat-icon {
+  background: #fff1f0;
+  color: #ff4d4f;
+}
+
+.home-stat-card-gold .home-stat-icon {
+  background: #fffbe6;
+  color: #faad14;
+}
+
+body.theme-dark .home-stat-card {
+  border-color: #4a5561;
+  background: #38414b;
+}
+
+body.theme-dark .home-stat-card:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-dark .home-stat-label {
+  color: #a8b0ba;
+}
+
+body.theme-dark .home-stat-value {
+  color: #e9eaec;
+}
+
+body.theme-dark .home-stat-card-blue .home-stat-icon {
+  background: rgba(22, 119, 255, 0.18);
+  color: #69b1ff;
+}
+
+body.theme-dark .home-stat-card-green .home-stat-icon {
+  background: rgba(82, 196, 26, 0.18);
+  color: #73d13d;
+}
+
+body.theme-dark .home-stat-card-red .home-stat-icon {
+  background: rgba(255, 77, 79, 0.18);
+  color: #ff7875;
+}
+
+body.theme-dark .home-stat-card-gold .home-stat-icon {
+  background: rgba(250, 173, 20, 0.18);
+  color: #ffc53d;
+}
+
+.home-ring-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 8px;
+}
+
+.home-ring-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #595959;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.home-ring-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.home-ring-legend-count {
+  color: #8c8c8c;
+}
+
+body.theme-dark .home-ring-legend-item {
+  color: #d9d9d9;
+}
+
+body.theme-dark .home-ring-legend-count {
+  color: #a8b0ba;
+}
+
+.home-chart-row .ant-col {
+  display: flex;
+}
+
+.home-chart-row .ant-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-chart-row .ant-card-body {
+  flex: 1;
+}
+
+.home-calendar-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.home-calendar-card .ant-picker-cell-inner:has(.home-calendar-mark) {
+  background: #b7eb8f;
+}
+
+.home-calendar-card .ant-picker-calendar {
+  background: transparent;
+}
+
+.home-calendar-card .ant-picker-calendar-header {
+  padding: 0 0 4px;
+}
+
+.home-calendar-card .ant-picker-calendar-date {
+  margin: 1px 1px 0;
+  padding: 1px 4px;
+}
+
+.home-calendar-card .ant-picker-calendar-date-content {
+  height: 18px;
+}
+
+body.theme-dark .home-calendar-card .ant-picker-cell-inner:has(.home-calendar-mark) {
+  background: rgba(82, 196, 26, 0.32);
+  color: #e9eaec;
+}
