@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Button, Form, Tag, message } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Form, Input, Space, Tag, message } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import { createUser, getUserList, updateUser } from '@/api/user';
 import FormModal from '@/components/FormModal';
 import TablePage from '@/components/TablePage';
@@ -18,6 +19,7 @@ const Permission = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState('create');
   const [editingId, setEditingId] = useState(null);
+  const [keyword, setKeyword] = useState('');
 
   const fetchUsers = async () => {
     try {
@@ -154,13 +156,37 @@ const Permission = () => {
     },
   ];
 
+  const filteredUsers = useMemo(() => {
+    const text = keyword.trim().toLowerCase();
+    if (!text) {
+      return users;
+    }
+    return users.filter((user) => [user.account, user.email, user.telephone]
+      .some((field) => String(field || '').toLowerCase().includes(text)));
+  }, [users, keyword]);
+
   return (
     <>
       <TablePage
-        toolbar={<Button type="primary" onClick={openCreateModal}>新增用户</Button>}
-        extra={<Button onClick={fetchUsers} loading={loading}>刷新</Button>}
+        tableId="permission"
+        search={(
+          <Input
+            allowClear
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="搜索账号 / 邮箱 / 电话"
+            prefix={<SearchOutlined />}
+            style={{ width: 260 }}
+          />
+        )}
+        toolbar={(
+          <Space>
+            <Button onClick={fetchUsers} loading={loading}>刷新</Button>
+            <Button type="primary" onClick={openCreateModal}>新增用户</Button>
+          </Space>
+        )}
         columns={userColumns}
-        dataSource={users}
+        dataSource={filteredUsers}
         loading={loading}
       />
 

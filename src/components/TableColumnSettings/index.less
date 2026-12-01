@@ -1,0 +1,50 @@
+.table-column-settings-header,
+.table-column-settings-row {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) 56px 110px 120px 96px;
+    align-items: center;
+    gap: 16px;
+}
+
+.table-column-settings-header {
+    padding: 0 8px 8px;
+    color: #718096;
+    font-size: 13px;
+}
+
+.table-column-settings-row {
+    min-height: 52px;
+    padding: 8px;
+    border-top: 1px solid #edf0f3;
+}
+
+.table-column-settings-title {
+    overflow: hidden;
+    color: #2f3d52;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.table-column-settings-actions {
+    display: flex;
+}
+
+.table-column-settings-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 16px;
+}
+
+body.theme-dark .table-column-settings-header {
+    color: #8b949e;
+}
+
+body.theme-dark .table-column-settings-row {
+    border-top-color: #303030;
+}
+
+body.theme-dark .table-column-settings-title {
+    color: #e9eaec;
+}

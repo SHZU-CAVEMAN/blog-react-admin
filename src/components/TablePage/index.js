@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pagination, Table } from 'antd';
+import TableColumnSettings from '@/components/TableColumnSettings';
+import { useTableColumns } from '@/utils/tableColumns';
 import './index.less';
 
 /**
@@ -9,7 +11,7 @@ import './index.less';
  * - 分页器固定在页面左下角，不随表格行数变化
  */
 const TablePage = ({
-  title,
+  search,
   toolbar,
   extra,
   columns,
@@ -19,10 +21,18 @@ const TablePage = ({
   pageSize = 8,
   pageSizeOptions = ['8', '10', '20', '50'],
   tableSize = 'small',
+  tableId = 'default',
   ...tableProps
 }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(pageSize);
+  const {
+    columnSettings,
+    tableColumns,
+    scrollX,
+    applyColumns,
+    resetColumns,
+  } = useTableColumns(tableId, columns);
 
   const total = dataSource.length;
   const maxPage = Math.max(1, Math.ceil(total / size));
@@ -36,21 +46,27 @@ const TablePage = ({
   return (
     <div className="table-page">
       <div className="table-page-header">
-        <div className="table-page-heading">
-          {title && <h2 className="table-page-title">{title}</h2>}
-          {toolbar && <div className="table-page-toolbar">{toolbar}</div>}
+        <div className="table-page-search">{search}</div>
+        <div className="table-page-actions">
+          {extra}
+          <TableColumnSettings
+            columns={columnSettings}
+            onApply={applyColumns}
+            onReset={resetColumns}
+          />
+          {toolbar}
         </div>
-        {extra && <div className="table-page-extra">{extra}</div>}
       </div>
 
       <div className="table-page-body">
         <Table
           rowKey={rowKey}
-          columns={columns}
+          columns={tableColumns}
           dataSource={pagedData}
           loading={loading}
           size={tableSize}
           pagination={false}
+          scroll={{ x: scrollX }}
           {...tableProps}
         />
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Form, Input, Popconfirm, Select, Space, Tag, message } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import {
   createFriendlink,
   deleteFriendlink,
@@ -230,9 +231,17 @@ const Link = () => {
   return (
     <>
       <TablePage
-        toolbar={(
+        tableId="link"
+        search={(
           <Space wrap>
-            <Button type="primary" onClick={openCreateModal}>新增友链</Button>
+            <Input
+              allowClear
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="搜索名称 / 分类 / 地址 / 说明"
+              prefix={<SearchOutlined />}
+              style={{ width: 260 }}
+            />
             <Select
               allowClear
               value={filterCategory}
@@ -241,16 +250,14 @@ const Link = () => {
               options={categoryOptions}
               style={{ width: 180 }}
             />
-            <Input
-              allowClear
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="按名称、分类、地址、说明查询"
-              style={{ width: 260 }}
-            />
           </Space>
         )}
-        extra={<Button onClick={fetchFriendlinkList} loading={listLoading}>刷新</Button>}
+        toolbar={(
+          <Space>
+            <Button onClick={fetchFriendlinkList} loading={listLoading}>刷新</Button>
+            <Button type="primary" onClick={openCreateModal}>新增友链</Button>
+          </Space>
+        )}
         columns={columns}
         dataSource={filteredData}
         loading={listLoading}

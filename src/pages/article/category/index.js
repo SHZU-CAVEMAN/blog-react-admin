@@ -1,5 +1,6 @@
-import { Button, Form, Popover, Space, message } from 'antd';
-import { useState, useEffect } from 'react';
+import { Button, Form, Input, Popover, Space, message } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
+import { useMemo, useState, useEffect } from 'react';
 import { getCategoryList, mergeCategory, updateCategory, createCategory } from '@/api/category';
 import FormModal from '@/components/FormModal';
 import TablePage from '@/components/TablePage';
@@ -13,6 +14,7 @@ const ArticleCategory = () => {
   const [mergeForm] = Form.useForm(); // 合并浮窗的表单控制器
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [keyword, setKeyword] = useState('');
   useEffect(() => {
     fetchList();
   }, []); //空数组表示 只在第一次加载时执行一次
@@ -183,24 +185,44 @@ const ArticleCategory = () => {
     </div>
   );
 
+  const filteredData = useMemo(() => {
+    const text = keyword.trim().toLowerCase();
+    if (!text) {
+      return dataSource;
+    }
+    return dataSource.filter((item) => [item.name, item.category_otherName, item.intro, item.number]
+      .some((field) => String(field || '').toLowerCase().includes(text)));
+  }, [dataSource, keyword]);
+
   return (
     <>
       <TablePage
+        tableId="articleCategory"
+        search={(
+          <Input
+            allowClear
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="搜索分类名 / 别名 / 说明"
+            prefix={<SearchOutlined />}
+            style={{ width: 260 }}
+          />
+        )}
         toolbar={(
           <Space wrap>
-            <Button type="primary" onClick={openCreateModal}>新增分类</Button>
-            <Button onClick={showMergeModal} disabled={selectedRowKeys.length < 2}>
-              合并分类
-            </Button>
             <Popover placement="bottomLeft" title="使用说明" content={usageContent}>
               <Button>使用说明</Button>
             </Popover>
+            <Button onClick={fetchList}>刷新</Button>
+            <Button onClick={showMergeModal} disabled={selectedRowKeys.length < 2}>
+              合并分类
+            </Button>
+            <Button type="primary" onClick={openCreateModal}>新增分类</Button>
           </Space>
         )}
-        extra={<Button onClick={fetchList}>刷新</Button>}
         rowSelection={rowSelection}
         columns={columns}
-        dataSource={dataSource}
+        dataSource={filteredData}
       />
 
       <FormModal

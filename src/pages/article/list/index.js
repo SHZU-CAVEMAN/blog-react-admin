@@ -1,4 +1,5 @@
 import { Space, Button, Form, message, Input, Select, Tooltip } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import { useState,useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -296,15 +297,17 @@ const ArticleList = () => {
   return (
     <>
       <TablePage
+        tableId="articleList"
         size="small"
         rowKey="key"
-        toolbar={(
+        search={(
           <Space wrap>
             <Input
               allowClear
-              placeholder="按文章名模糊查询"
+              placeholder="搜索文章名"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
+              prefix={<SearchOutlined />}
               style={{ width: 220 }}
             />
             <Select
@@ -337,9 +340,9 @@ const ArticleList = () => {
             <span className="status-pill status-active">active: {statusStats.active}</span>
             <span className="status-pill status-disabled">disabled: {statusStats.disabled}</span>
             <span className="status-pill status-draft">draft: {statusStats.draft}</span>
-            <Button onClick={fetchList} loading={refreshing}>刷新</Button>
           </Space>
         )}
+        toolbar={<Button onClick={fetchList} loading={refreshing}>刷新</Button>}
         columns={columns}
         dataSource={filteredDataSource}
         pageSizeOptions={['8', '10', '20', '100']}

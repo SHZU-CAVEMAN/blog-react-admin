@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Form, Input, Popconfirm, Space, Tag, message } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import {
   createFriendlinkCategory,
   deleteFriendlinkCategory,
@@ -189,19 +190,23 @@ const LinkCategory = () => {
   return (
     <>
       <TablePage
+        tableId="linkCategory"
+        search={(
+          <Input
+            allowClear
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="搜索分类名称 / slug / 状态"
+            prefix={<SearchOutlined />}
+            style={{ width: 260 }}
+          />
+        )}
         toolbar={(
-          <Space wrap>
+          <Space>
+            <Button onClick={fetchCategoryList} loading={listLoading}>刷新</Button>
             <Button type="primary" onClick={openCreateModal}>新增分类</Button>
-            <Input
-              allowClear
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="按分类名称、slug、状态查询"
-              style={{ width: 260 }}
-            />
           </Space>
         )}
-        extra={<Button onClick={fetchCategoryList} loading={listLoading}>刷新</Button>}
         columns={columns}
         dataSource={filteredData}
         loading={listLoading}

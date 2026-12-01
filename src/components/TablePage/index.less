@@ -14,35 +14,31 @@
 
 .table-page-header {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
     margin-bottom: 12px;
 }
 
-.table-page-heading {
+.table-page-search {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
     flex: 1;
     min-width: 0;
 }
 
-.table-page-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text-color-primary, #1f1f1f);
-}
-
-.table-page-toolbar,
-.table-page-extra {
+.table-page-actions {
     display: flex;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+.table-page-search .ant-form-item {
+    margin-bottom: 0;
 }
 
 .table-page-body {

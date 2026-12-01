@@ -194,9 +194,10 @@ const Comment = () => {
 
   return (
     <TablePage
-      toolbar={(
+      tableId="comment"
+      search={(
         <Form form={filterForm} layout="inline">
-          <Space align="center" size={16} wrap className="filter-row">
+          <Space align="center" size={12} wrap className="filter-row">
             <Form.Item name="keyword" style={{ minWidth: 220 }}>
               <Input
                 allowClear
@@ -231,12 +232,8 @@ const Comment = () => {
           </Space>
         </Form>
       )}
-      extra={(
-        <Space size={12}>
-          <Text type="secondary">共 {filteredData.length} 条评论</Text>
-          <Button onClick={fetchComments} loading={loading}>刷新</Button>
-        </Space>
-      )}
+      extra={<Text type="secondary">共 {filteredData.length} 条评论</Text>}
+      toolbar={<Button onClick={fetchComments} loading={loading}>刷新</Button>}
       rowKey="id"
       size="small"
       columns={columns}

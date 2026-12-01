@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Col, Empty, Image, Input, Popconfirm, Row, Segmented, Space, Typography, Upload, message ,Tooltip} from 'antd';
-import { DeleteOutlined, ReloadOutlined, UnorderedListOutlined, UploadOutlined, AppstoreOutlined } from '@ant-design/icons';
+import { DeleteOutlined, ReloadOutlined, UnorderedListOutlined, UploadOutlined, AppstoreOutlined, SearchOutlined } from '@ant-design/icons';
 import { deletePictureFile, getPictureList, uploadSingleFile } from '@/api/upload';
 import TablePage from '@/components/TablePage';
 
@@ -244,13 +244,6 @@ const Picture = () => {
       <Button icon={<ReloadOutlined />} onClick={fetchPictures} loading={loading}>
         刷新
       </Button>
-      <Input
-        allowClear
-        value={keyword}
-        onChange={(event) => setKeyword(event.target.value)}
-        placeholder="按图片名或链接查询"
-        style={{ width: 260 }}
-      />
       <Segmented
         value={viewMode}
         onChange={setViewMode}
@@ -273,6 +266,17 @@ const Picture = () => {
   if (viewMode === 'list') {
     return (
       <TablePage
+        tableId="picture"
+        search={(
+          <Input
+            allowClear
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="搜索图片名 / 链接"
+            prefix={<SearchOutlined />}
+            style={{ width: 260 }}
+          />
+        )}
         toolbar={toolbar}
         columns={listColumns}
         dataSource={filteredPictures}
