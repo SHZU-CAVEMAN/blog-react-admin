@@ -24,6 +24,52 @@ body.theme-dark {
   color: #e9eaec;
 }
 
+/* ===== 统一滚动条样式（随主题切换） ===== */
+:root {
+  --scrollbar-size: 8px;
+  --scrollbar-track: #f0f0f0;
+  --scrollbar-thumb: #c1c1c1;
+  --scrollbar-thumb-hover: #a8a8a8;
+  color-scheme: light;
+}
+
+body.theme-dark {
+  --scrollbar-track: #2b2e34;
+  --scrollbar-thumb: #4a5561;
+  --scrollbar-thumb-hover: #5c6a78;
+  color-scheme: dark;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--scrollbar-track);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
 .ant-table-tbody > tr.ant-table-row:hover > td {
   background: #e6f4ff;
 }
