@@ -1,12 +1,23 @@
 /* 面包屑整体容器：控制外边距并接管 antd 默认布局 */
 .body-breadcrumb {
-    margin-bottom: 12px;
+    margin-bottom: 0;
+    font-size: 12px;
 
-    /* 将默认面包屑列表改为可换行的标签流式布局 */
-    .ant-breadcrumb-ol {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
+    /* Ant Design 6 的 ol/li 没有额外类名，直接按结构选择 */
+    > ol {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 6px;
+        width: max-content !important;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    > ol > li {
+        flex: 0 0 auto !important;
+        margin: 0;
+        list-style: none;
     }
 
     /* 隐藏 antd 默认的分隔符，改为纯标签展示 */
@@ -20,15 +31,64 @@
     }
 }
 
+/* 面包屑外层：箭头与横向滚动区域 */
+.breadcrumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.breadcrumb-scroll {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.breadcrumb-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.breadcrumb-arrow {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #595959;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.breadcrumb-arrow:hover:not(:disabled) {
+    border-color: #1677ff;
+    color: #1677ff;
+}
+
+.breadcrumb-arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 /* 单个面包屑标签：矩形标签外观与基础交互 */
 .crumb-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     cursor: pointer;
-    min-height: 32px;
-    padding: 0 12px;
+    min-height: 26px;
+    padding: 0 9px;
     border: 1px solid #d9d9d9;
+    font-size: 12px;
+    line-height: 1.4;
     
     background: #ffffff;
     color: #595959;
@@ -45,7 +105,7 @@
 /* 标签文本：超出时省略，避免撑破标签宽度 */
 .crumb-label {
     color: inherit;
-    max-width: 140px;
+    max-width: 120px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -71,7 +131,7 @@
 
 /* 关闭按钮：尺寸更小，默认弱化显示 */
 .crumb-close {
-    font-size: 10px;
+    font-size: 9px;
     color: #999;
     transition: color 0.2s ease;
 }
@@ -115,6 +175,18 @@ body.theme-dark .crumb-close:hover {
 /* 暗黑主题下文本 hover 不单独变色 */
 body.theme-dark .crumb-label:hover {
     color: inherit;
+}
+
+/* 暗黑主题下箭头样式 */
+body.theme-dark .breadcrumb-arrow {
+    border-color: #434343;
+    background: #1f1f1f;
+    color: #d9d9d9;
+}
+
+body.theme-dark .breadcrumb-arrow:hover:not(:disabled) {
+    border-color: #69b1ff;
+    color: #69b1ff;
 }
 
 /* 暗黑主题下激活文本继续继承父级颜色 */

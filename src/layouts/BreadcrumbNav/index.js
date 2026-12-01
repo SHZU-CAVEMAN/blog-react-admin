@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Breadcrumb } from 'antd';
-import { CloseOutlined } from '@ant-design/icons';
+import { CloseOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import './index.less';
 
 // 路由路径到面包屑显示文本的映射表
@@ -31,6 +31,36 @@ function BreadcrumbNav() {
     const { pathname, search } = location;
     // 维护已访问过的路由列表（包含 pathname + search），用于显示面包屑导航历史
     const [crumbPaths, setCrumbPaths] = useState([]);
+    const scrollRef = useRef(null);
+    const [overflow, setOverflow] = useState(false);
+    const [canLeft, setCanLeft] = useState(false);
+    const [canRight, setCanRight] = useState(false);
+
+    // 检测标签是否超出一行，并更新左右箭头状态
+    const updateArrows = useCallback(() => {
+        const el = scrollRef.current;
+        if (!el) {
+            return;
+        }
+        setOverflow(el.scrollWidth > el.clientWidth + 1);
+        setCanLeft(el.scrollLeft > 1);
+        setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    }, []);
+
+    useEffect(() => {
+        updateArrows();
+        const el = scrollRef.current;
+        if (!el) {
+            return undefined;
+        }
+        const observer = new ResizeObserver(updateArrows);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [updateArrows, crumbPaths.length]);
+
+    const scrollBy = (direction) => {
+        scrollRef.current?.scrollBy({ left: direction * 200, behavior: 'smooth' });
+    };
 
     // 点击面包屑切换页面。
     const handleNavigate = useCallback((item) => {
@@ -96,7 +126,33 @@ function BreadcrumbNav() {
     }, [crumbPaths, pathname, handleNavigate, handleClose]);
 
     // 渲染 Ant Design Breadcrumb 组件，展示面包屑导航
-    return <Breadcrumb className="body-breadcrumb" separator="" items={items} />;
+    return (
+        <div className="breadcrumb-bar">
+            {overflow && (
+                <button
+                    type="button"
+                    className="breadcrumb-arrow breadcrumb-arrow-left"
+                    disabled={!canLeft}
+                    onClick={() => scrollBy(-1)}
+                >
+                    <LeftOutlined />
+                </button>
+            )}
+            <div className="breadcrumb-scroll" ref={scrollRef} onScroll={updateArrows}>
+                <Breadcrumb className="body-breadcrumb" separator="" items={items} />
+            </div>
+            {overflow && (
+                <button
+                    type="button"
+                    className="breadcrumb-arrow breadcrumb-arrow-right"
+                    disabled={!canRight}
+                    onClick={() => scrollBy(1)}
+                >
+                    <RightOutlined />
+                </button>
+            )}
+        </div>
+    );
 }
 
 export default BreadcrumbNav;
