@@ -65,6 +65,8 @@ const TableColumnSettings = ({ columns = [], onApply, onReset }) => {
         onCancel={() => setOpen(false)}
         footer={null}
         width={720}
+        centered
+        className="table-column-settings-modal"
       >
         <div className="table-column-settings">
           <div className="table-column-settings-header">

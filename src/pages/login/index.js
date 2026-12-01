@@ -175,7 +175,7 @@ const Login = () => {
                     }}
                 />
             </div>
-            <h3 style={{ textAlign: "center" }}>博客后台管理系统</h3>
+            <h3 style={{ textAlign: "center", color: "#000" }}>后台管理系统</h3>
 
             <div className="toggle-login-mode"
                  onClick={toggleLoginMode}>
