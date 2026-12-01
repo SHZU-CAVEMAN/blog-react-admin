@@ -1,4 +1,4 @@
-import { Space, Table, Button, Form, message, Input, Select, Drawer,Tooltip } from 'antd';
+import { Space, Button, Form, message, Input, Select, Tooltip } from 'antd';
 import { useState,useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -7,10 +7,10 @@ import { getArticleList,updateArticle} from '@/api/article'
 import { getCategoryList} from '@/api/category'
 
 import ArticleBaseFields from '@/components/ArticleBaseFields'; 
+import FormModal from '@/components/FormModal';
+import TablePage from '@/components/TablePage';
 
 import './index.less';
-
-const { Column } = Table;
 
 const ArticleList = () => {
   const [form] = Form.useForm(); //这个form实例传给Drawer里的Form，方便在Drawer里操作表单数据
@@ -23,7 +23,7 @@ const ArticleList = () => {
   const [filterCategoryLabel, setFilterCategoryLabel] = useState(''); // 分类筛选标签
   const [filterStatus, setFilterStatus] = useState('active'); // 状态筛选：首次进入默认只看 active
   const [refreshing, setRefreshing] = useState(false);
-  const [formDrawerOpen, setFormDrawerOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const fetchList = useCallback(async () => {
     try {
@@ -68,18 +68,17 @@ const ArticleList = () => {
     fetchList();
     return ()=>{
       // 组件卸载时清理状态
-      setFormDrawerOpen(false);
+      setModalOpen(false);
     }
   }, [fetchList]); // 初始化时拉取列表；依赖稳定的 fetchList，避免 Hook 依赖告警
 
-  // 更新 （按钮）
-  const handleSubmit = () => {
-    form.validateFields().then(async values => {
-      // 文章id
-      if (!editingKey) {
-        message.warning('请先选择要更新的文章');
-        return;
-      }
+  // 更新（弹窗提交）
+  const handleSubmit = async (values) => {
+    if (!editingKey) {
+      message.warning('请先选择要更新的文章');
+      return;
+    }
+    try {
       const categoryLabel = categoryData.find(item => item.value === values.categoryId)?.label || '';
       const newValues = {
         ...values,
@@ -93,15 +92,13 @@ const ArticleList = () => {
         id: editingKey,
       });
       message.success('文章信息已更新');
-      // 更新后重新请求列表
       await fetchList();
-      // 清空 表单
       form.resetFields();
-      // 关闭编辑状态
       setEditingKey(null);
-      // 关闭抽屉
-      setFormDrawerOpen(false);
-    });
+      setModalOpen(false);
+    } catch (error) {
+      message.error(error?.message || error?.msg || '更新失败，请重试');
+    }
   };
 
   //  编辑（回填到表单）
@@ -118,7 +115,7 @@ const ArticleList = () => {
         : null,
     });
     setEditingKey(record.key);
-    setFormDrawerOpen(true);
+    setModalOpen(true);
   };
 
   //  删除
@@ -239,158 +236,137 @@ const ArticleList = () => {
     );
   }, [dataSource]);
 
+  const columns = [
+    {
+      title: '操作',
+      key: 'action',
+      width: 170,
+      render: (_, record) => (
+        <Space size={4}>
+          <Button
+            type="link"
+            size="small"
+            onClick={(e) => { e.stopPropagation(); handleEdit(record); }}
+          >
+            编辑
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            onClick={(e) => { e.stopPropagation(); handleEditContent(record); }}
+          >
+            修改正文
+          </Button>
+        </Space>
+      ),
+    },
+    {
+      title: '文章名',
+      dataIndex: 'title',
+      key: 'title',
+      width: 200,
+      ellipsis: { showTitle: false },
+      render: (title) => (
+        <Tooltip placement="topLeft" title={title}>{title}</Tooltip>
+      ),
+    },
+    { title: '分类名', dataIndex: 'categoryName', key: 'categoryName', width: 100 },
+    {
+      title: '说明',
+      dataIndex: 'summary',
+      key: 'summary',
+      width: 300,
+      ellipsis: { showTitle: false },
+      render: (summary) => (
+        <Tooltip placement="topLeft" title={summary}>{summary}</Tooltip>
+      ),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status) => {
+        const meta = getStatusMeta(status);
+        return <span className={`status-pill status-${meta.key}`}>{meta.label}</span>;
+      },
+    },
+    { title: '发表时间', dataIndex: 'publishTime', key: 'publishTime' },
+  ];
+
   return (
-    <div data-color-mode="light">
-      <div className="article-list-toolbar">
-        <Space wrap>
-          <Input
-            allowClear
-            placeholder="按文章名模糊查询"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            style={{ width: 220 }}
-          />
-          <Select
-            allowClear
-            placeholder="按分类过滤"
-            value={filterCategoryId}
-            onChange={(value, option) => {
-              setFilterCategoryId(value);
-              setFilterCategoryLabel(option?.label || '');
-            }}
-            options={categoryFilterOptions}
-            style={{ width: 160 }}
-          />
-          <Select
-            allowClear
-            placeholder="按状态过滤"
-            value={filterStatus}
-            onChange={setFilterStatus}
-            options={[
-              { value: 'active', label: 'active' },
-              { value: 'disabled', label: 'disabled' },
-              { value: 'draft', label: 'draft' },
-            ]}
-            style={{ width: 160 }}
-          />
-        </Space>
-
-        <Space>
-            <Button
-                type="primary"
-                onClick={handleSubmit}
-              >
-                更新
-            </Button>
+    <>
+      <TablePage
+        size="small"
+        rowKey="key"
+        toolbar={(
+          <Space wrap>
+            <Input
+              allowClear
+              placeholder="按文章名模糊查询"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              style={{ width: 220 }}
+            />
+            <Select
+              allowClear
+              placeholder="按分类过滤"
+              value={filterCategoryId}
+              onChange={(value, option) => {
+                setFilterCategoryId(value);
+                setFilterCategoryLabel(option?.label || '');
+              }}
+              options={categoryFilterOptions}
+              style={{ width: 160 }}
+            />
+            <Select
+              allowClear
+              placeholder="按状态过滤"
+              value={filterStatus}
+              onChange={setFilterStatus}
+              options={[
+                { value: 'active', label: 'active' },
+                { value: 'disabled', label: 'disabled' },
+                { value: 'draft', label: 'draft' },
+              ]}
+              style={{ width: 160 }}
+            />
+          </Space>
+        )}
+        extra={(
+          <Space wrap>
+            <span className="status-pill status-active">active: {statusStats.active}</span>
+            <span className="status-pill status-disabled">disabled: {statusStats.disabled}</span>
+            <span className="status-pill status-draft">draft: {statusStats.draft}</span>
             <Button onClick={fetchList} loading={refreshing}>刷新</Button>
-       </Space>
-
-        <Space wrap>
-          <span className="status-pill status-active">active: {statusStats.active}</span>
-          <span className="status-pill status-disabled">disabled: {statusStats.disabled}</span>
-          <span className="status-pill status-draft">draft: {statusStats.draft}</span>
-
-        </Space>
-      </div>
-
-      <Drawer
-        title={editingKey ? `编辑文章 #${editingKey}` : '文章信息表'}
-        placement="right"
-        width="320"
-        mask={false}
-        open={formDrawerOpen}
-        onClose={() => setFormDrawerOpen(false)}
-        className="article-form-floating-drawer"
-        classNames={{
-          body: 'article-form-floating-drawer-body',
-        }}
-        styles={{
-          body: {
-            padding: 0,
-            overflowY: 'auto',
-            msOverflowStyle: 'none',
-            scrollbarWidth: 'none',
-          },
-        }}
-
-      >
-        <Form form={form} layout="vertical" size="small" className="article-edit-form-compact">
-          <ArticleBaseFields
-            categoryOptions={categoryData}
-            compact
-          />
-        </Form>
-      </Drawer>
-      
-      {/*  表格——文章列表 */}
-      <Table 
-        dataSource={filteredDataSource} 
-        bordered 
-        size="small" 
+          </Space>
+        )}
+        columns={columns}
+        dataSource={filteredDataSource}
+        pageSizeOptions={['8', '10', '20', '100']}
         rowClassName={(record) => (
           record.key === editingKey ? 'article-list-row article-list-row-active' : 'article-list-row'
         )}
         onRow={(record) => ({
           onClick: () => handleEdit(record),
         })}
-         scroll={{ y: 350 }}
-        pagination={{
-          pageSize: 7,          // 每页条数
-          showSizeChanger: true, // 允许用户修改每页数量
-          pageSizeOptions: ['7', '10', '20', '100'],
-          //showQuickJumper: true, // 可输入页码跳转
-          position: ['bottomLeft'],
-          showTotal: (total) => `共 ${total} 条`,
-        }}
-      >
-        <Column
-          title="操作"
-          key="action"
-          width={100} 
-          render={(_, record) => (
-              <Button type="link" onClick={(e) => { e.stopPropagation();            handleEditContent(record); }}>
-                修改正文
-              </Button>
-          )}
-        />
-        <Column title="文章名" dataIndex="title" key="title" width={200} 
-          ellipsis={{
-            showTitle: false,
-          }}  
-          render={(title) => (
-              <Tooltip placement="topLeft" title={title}>
-                {title}
-              </Tooltip>
-            )}
-        />
-        <Column title="分类名" dataIndex="categoryName" key="categoryName" width={80} />
-        <Column 
-          title="说明" 
-          dataIndex="summary" 
-          key="summary" 
-          width={300}
-          ellipsis={{
-            showTitle: false,
-          }}  
-          render={(summary) => (
-              <Tooltip placement="topLeft" title={summary}>
-                {summary}
-              </Tooltip>
-            )}
-        />
-        <Column
-          title="状态"
-          dataIndex="status"
-          key="status"
-          render={(status) => {
-            const meta = getStatusMeta(status);
-            return <span className={`status-pill status-${meta.key}`}>{meta.label}</span>;
-          }}
-        />
-        <Column title="发表时间" dataIndex="publishTime" key="publishTime" />
+      />
 
-      </Table>
-    </div>
+      <FormModal
+        title={editingKey ? `编辑文章 #${editingKey}` : '文章信息'}
+        open={modalOpen}
+        form={form}
+        onCancel={() => {
+          setModalOpen(false);
+          setEditingKey(null);
+          form.resetFields();
+        }}
+        onFinish={handleSubmit}
+        width={640}
+        className="article-edit-form-compact"
+      >
+        <ArticleBaseFields categoryOptions={categoryData} compact />
+      </FormModal>
+    </>
   );
 };
 

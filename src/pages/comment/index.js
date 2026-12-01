@@ -6,7 +6,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Table,
   Tag,
   Tooltip,
   Typography,
@@ -14,6 +13,7 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import { getAllCommentList, updateCommentStatusById } from '@/api/comment';
+import TablePage from '@/components/TablePage';
 import './index.less';
 
 const { Text, Paragraph } = Typography;
@@ -193,60 +193,57 @@ const Comment = () => {
   ];
 
   return (
-    <div className="comment-page">
-      <Form form={filterForm} layout="inline">
-        <Space align="center" size={16} className="filter-row">
-          <Form.Item name="keyword" style={{ minWidth: 220 }}>
-            <Input
-              allowClear
-              placeholder="评论内容 / 评论人 / 邮箱"
-              onChange={(event) => setKeyword(event.target.value)}
-            />
-          </Form.Item>
+    <TablePage
+      toolbar={(
+        <Form form={filterForm} layout="inline">
+          <Space align="center" size={16} wrap className="filter-row">
+            <Form.Item name="keyword" style={{ minWidth: 220 }}>
+              <Input
+                allowClear
+                placeholder="评论内容 / 评论人 / 邮箱"
+                onChange={(event) => setKeyword(event.target.value)}
+              />
+            </Form.Item>
 
-          <Form.Item name="articleTitle" style={{ minWidth: 220 }}>
-            <Input
-              allowClear
-              placeholder="按文章标题筛选"
-              onChange={(event) => setArticleFilter(event.target.value)}
-            />
-          </Form.Item>
+            <Form.Item name="articleTitle" style={{ minWidth: 220 }}>
+              <Input
+                allowClear
+                placeholder="按文章标题筛选"
+                onChange={(event) => setArticleFilter(event.target.value)}
+              />
+            </Form.Item>
 
-          <Form.Item name="status" style={{ minWidth: 180 }}>
-            <Select
-              allowClear
-              placeholder="全部状态"
-              options={[
-                { label: '启用', value: 'enable' },
-                { label: '禁用', value: 'disable' },
-              ]}
-              onChange={setStatusFilter}
-            />
-          </Form.Item>
+            <Form.Item name="status" style={{ minWidth: 180 }}>
+              <Select
+                allowClear
+                placeholder="全部状态"
+                options={[
+                  { label: '启用', value: 'enable' },
+                  { label: '禁用', value: 'disable' },
+                ]}
+                onChange={setStatusFilter}
+              />
+            </Form.Item>
 
-          <Form.Item style={{ minWidth: 88 }}>
-            <Button onClick={resetFilters}>清空查询条件</Button>
-          </Form.Item>
-
-          <Form.Item>
-            <Text type="secondary">共 {filteredData.length} 条评论</Text>
-          </Form.Item>
+            <Form.Item style={{ minWidth: 88 }}>
+              <Button onClick={resetFilters}>清空查询条件</Button>
+            </Form.Item>
+          </Space>
+        </Form>
+      )}
+      extra={(
+        <Space size={12}>
+          <Text type="secondary">共 {filteredData.length} 条评论</Text>
+          <Button onClick={fetchComments} loading={loading}>刷新</Button>
         </Space>
-      </Form>
-
-      <Table
-        rowKey="id"
-        bordered
-        size="small"
-        loading={loading}
-        className="comment-table"
-        dataSource={filteredData}
-        columns={columns}
-        tableLayout="fixed"
-        pagination={false}    
-        scroll={{ y: 'calc(100vh - 200px)' }}
-      />
-    </div>
+      )}
+      rowKey="id"
+      size="small"
+      columns={columns}
+      dataSource={filteredData}
+      loading={loading}
+      tableLayout="fixed"
+    />
   );
 };
 

@@ -1,4 +1,5 @@
 import { Form, Input, Select, DatePicker, Card } from 'antd';
+import { API_BASE_URL } from '@/config/env';
 
 const ArticleBaseFields = ({
   categoryOptions = [], // 分类下拉数据
@@ -58,7 +59,7 @@ const ArticleBaseFields = ({
         <Form.Item shouldUpdate style={{ marginBottom: 0 }}>
           {({ getFieldValue }) => {
             const pictureValue = getFieldValue('picture');
-            const previewUrl = pictureValue ? `http://cavetop.fun/api/files/${encodeURIComponent(pictureValue)}` : '';
+            const previewUrl = pictureValue ? `${API_BASE_URL}/files/${encodeURIComponent(pictureValue)}` : '';
             return previewUrl ? (
               <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                 <img src={previewUrl} alt="图片预览" style={{ width: '100%', maxHeight: 220, objectFit: 'cover' }} />

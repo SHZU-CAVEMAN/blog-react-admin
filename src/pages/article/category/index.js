@@ -1,8 +1,8 @@
-import { Space, Table, Button, Form, Input, Collapse, Col, Row, message, Modal } from 'antd';
+import { Button, Form, Popover, Space, message } from 'antd';
 import { useState, useEffect } from 'react';
-import { getCategoryList, mergeCategory, updateCategory, createCategory } from '@/api/category'
-const { Column } = Table;
-const { Panel } = Collapse;
+import { getCategoryList, mergeCategory, updateCategory, createCategory } from '@/api/category';
+import FormModal from '@/components/FormModal';
+import TablePage from '@/components/TablePage';
 
 const ArticleCategory = () => {
   const [dataSource, setDataSource] = useState([]); 
@@ -10,7 +10,9 @@ const ArticleCategory = () => {
   const [editingKey, setEditingKey] = useState(null);  //  当前是否在编辑
   const [selectedRowKeys, setSelectedRowKeys] = useState([]); // 多选
   const [mergeModal, setMergeModal] = useState(false);
-  const [mergeForm] = Form.useForm(); // 新的表单控制器（合并的modal上的）
+  const [mergeForm] = Form.useForm(); // 合并浮窗的表单控制器
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   useEffect(() => {
     fetchList();
   }, []); //空数组表示 只在第一次加载时执行一次
@@ -26,59 +28,51 @@ const ArticleCategory = () => {
   };
 
   // 提交（新增 + 编辑）
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      const newValues = {
-        name: values.name,
-        alias: values.category_otherName,
-        description: values.intro,
-        number: values.number
-      };
+  const handleSubmit = async (values) => {
+    const newValues = {
+      name: values.name,
+      alias: values.category_otherName,
+      description: values.intro,
+      number: values.number,
+    };
 
+    try {
+      setSubmitting(true);
       if (editingKey) {
-        // 编辑
-        try {
-          newValues.id = editingKey;
-          await updateCategory(newValues);
-          message.success('分类已更新');
-          fetchList();
-        } catch (error) {
-          // 新返回格式失败信息统一在 message 字段
-          message.error(error?.message || error?.msg || '更新失败，请重试');
-          return;
-        }
+        await updateCategory({ ...newValues, id: editingKey });
+        message.success('分类已更新');
       } else {
-        // 新增
-        try {
-          await createCategory(newValues);
-          message.success('分类已新增');
-          fetchList();
-        } catch (error) {
-          // 新返回格式失败信息统一在 message 字段
-          message.error(error?.message || error?.msg || '新增失败，请重试');
-          return;
-        }
+        await createCategory(newValues);
+        message.success('分类已新增');
       }
-      // 清空
-      form.resetFields();
-      setEditingKey(null);
+      closeModal();
+      fetchList();
     } catch (error) {
-      // 表单验证失败，不需要处理
+      message.error(error?.message || error?.msg || (editingKey ? '更新失败，请重试' : '新增失败，请重试'));
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  const openCreateModal = () => {
+    setEditingKey(null);
+    form.resetFields();
+    setModalOpen(true);
   };
 
   //  编辑（回填核心）
   const handleEdit = (record) => {
-    form.setFieldsValue({
-      ...record,
-    });
     setEditingKey(record.key);
-  };
-  const handleClear = () => {
     form.resetFields();
+    form.setFieldsValue({ ...record });
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
     setEditingKey(null);
-  }
+    form.resetFields();
+  };
 
   const rowSelection = {
     selectedRowKeys,
@@ -93,180 +87,143 @@ const ArticleCategory = () => {
   };
 
   // 执行合并
-  const handleMerge = async () => {
+  const handleMerge = async (values) => {
+    const selected = dataSource.filter(item => selectedRowKeys.includes(item.key));
+
     try {
-      await mergeForm.validateFields();
-      const selected = dataSource.filter(item => selectedRowKeys.includes(item.key));
-      const mergeFormdata = mergeForm.getFieldsValue();
-      
-      try {
-        await mergeCategory({
-          sourceIds: selected.map(s => s.id),
-          name: mergeFormdata.newName,
-          alias: mergeFormdata.newcategory_otherName,
-          description: mergeFormdata.newIntro
-        });
-        
-        message.success(`分类已合并为：${mergeFormdata.newName}`);
-        setMergeModal(false);
-        mergeForm.resetFields();
-        setSelectedRowKeys([]);
-        fetchList();
-      } catch (error) {
-        // 新返回格式失败信息统一在 message 字段
-        message.error(error?.message || error?.msg || '合并失败，请重试');
-      }
+      setSubmitting(true);
+      await mergeCategory({
+        sourceIds: selected.map(s => s.id),
+        name: values.newName,
+        alias: values.newcategory_otherName,
+        description: values.newIntro
+      });
+
+      message.success(`分类已合并为：${values.newName}`);
+      setMergeModal(false);
+      mergeForm.resetFields();
+      setSelectedRowKeys([]);
+      fetchList();
     } catch (error) {
-      // 表单验证失败，不需要处理
+      message.error(error?.message || error?.msg || '合并失败，请重试');
+    } finally {
+      setSubmitting(false);
     }
   };
+  const columns = [
+    { title: '分类名', dataIndex: 'name', key: 'name' },
+    { title: '别名', dataIndex: 'category_otherName', key: 'category_otherName' },
+    { title: '数量', dataIndex: 'number', key: 'number', width: 100 },
+    { title: '说明', dataIndex: 'intro', key: 'intro' },
+    {
+      title: '操作',
+      key: 'action',
+      width: 100,
+      render: (_, record) => (
+        <Button type="link" onClick={() => handleEdit(record)}>编辑</Button>
+      ),
+    },
+  ];
+
+  const modalFields = [
+    {
+      name: 'name',
+      label: '分类名',
+      placeholder: '请输入分类',
+      rules: [{ required: true, message: '请输入分类' }],
+    },
+    {
+      name: 'category_otherName',
+      label: '别名',
+      placeholder: '请输入别名',
+      rules: [{ required: true, message: '请输入别名' }],
+    },
+    {
+      name: 'number',
+      label: '数量',
+      placeholder: '请输入数量',
+      disabled: editingKey !== null,
+      rules: [{ required: true, message: '请输入数量' }],
+    },
+    {
+      name: 'intro',
+      label: '说明',
+      placeholder: '请输入说明',
+      rules: [{ required: true, message: '请输入说明' }],
+    },
+  ];
+
+  const mergeFields = [
+    {
+      name: 'newName',
+      label: '新分类-名称',
+      placeholder: '例如：综合分类',
+      rules: [{ required: true, message: '请输入新分类名' }],
+    },
+    {
+      name: 'newcategory_otherName',
+      label: '新分类-别名',
+      placeholder: '例如：综合分类',
+      rules: [{ required: true, message: '请输入新分类别名' }],
+    },
+    {
+      name: 'newIntro',
+      label: '新分类-说明',
+      placeholder: '例如：综合分类',
+      rules: [{ required: true, message: '请输入新分类说明' }],
+    },
+  ];
+
+  const usageContent = (
+    <div style={{ maxWidth: 340 }}>
+      <p>1. 分类名称：用于文章封面图自动归类存放，上传图片时会自动创建对应文件夹。</p>
+      <p>2. 数量：系统自动统计当前分类下的图片/文章数量，不可手动修改。</p>
+      <p>3. 说明：用于备注分类用途，方便后期管理维护。</p>
+      <p>4. 合并分类：可将多个旧分类合并为新分类，文件会自动移动，路径自动更新。</p>
+    </div>
+  );
+
   return (
     <>
-      <Collapse
-        defaultActiveKey={['1']}
-        style={{ marginBottom: 16 }}
-      >
-        <Panel
-          header="分类管理 使用说明"
-          key="1"
-        >
-          <p>1. 分类名称：用于文章封面图自动归类存放，上传图片时会自动创建对应文件夹。</p>
-          <p>2. 数量：系统自动统计当前分类下的图片/文章数量，不可手动修改。</p>
-          <p>3. 说明：用于备注分类用途，方便后期管理维护。</p>
-          <p>4. 合并分类：可将多个旧分类合并为新分类，文件会自动移动，路径自动更新。</p>
-        </Panel>
-      </Collapse>
-      {/*  上方表单（一行两个） */}
-      <Form form={form} layout="horizontal">
-        <Row gutter={16}>
-          <Col span={6}>
-            <Form.Item
-              name="name"
-              label="分类名"
-              rules={[{ required: true, message: '请输入分类' }]}
-            >
-              <Input placeholder="请输入分类" />
-            </Form.Item>
-          </Col>
-          <Col span={6}>
-            <Form.Item
-              name="category_otherName"
-              label="别名"
-              rules={[{ required: true, message: '请输入别名' }]}
-            >
-              <Input placeholder="请输入别名" />
-            </Form.Item>
-          </Col>
-          <Col span={6}>
-            <Form.Item
-              name="number"
-              label="数量"
-              rules={[{ required: true, message: '请输入数量' }]}
-            >
-              <Input placeholder="请输入数量" disabled={editingKey !== null} />
-            </Form.Item>
-          </Col>
-
-          <Col span={2}>
-            <Form.Item>
-              <Button type="primary" onClick={handleSubmit}>
-                {editingKey ? '更新' : '新增'}
-              </Button>
-            </Form.Item>
-          </Col>
-          <Col span={4}>
-            <Form.Item>
-              <Button type="primary" onClick={handleClear}>
-                清空
-              </Button>
-            </Form.Item>
-          </Col>
-        </Row>
-        <Row gutter={16}>
-          <Col span={6}>
-            <Form.Item
-              name="intro"
-              label="说明"
-              rules={[{ required: true, message: '请输入说明' }]}
-            >
-              <Input placeholder="请输入说明" />
-            </Form.Item>
-          </Col>
-          <Col span={6}></Col>
-          <Col span={6}></Col>
-          <Col span={6}>
-            <Form.Item>
-              <Button type="primary"
-                onClick={showMergeModal}
-                disabled={selectedRowKeys.length < 2}
-              >
-                合并
-              </Button>
-            </Form.Item>
-          </Col>
-        </Row>
-      </Form>
-
-      {/*  表格 */}
-      <Table
+      <TablePage
+        toolbar={(
+          <Space wrap>
+            <Button type="primary" onClick={openCreateModal}>新增分类</Button>
+            <Button onClick={showMergeModal} disabled={selectedRowKeys.length < 2}>
+              合并分类
+            </Button>
+            <Popover placement="bottomLeft" title="使用说明" content={usageContent}>
+              <Button>使用说明</Button>
+            </Popover>
+          </Space>
+        )}
+        extra={<Button onClick={fetchList}>刷新</Button>}
         rowSelection={rowSelection}
+        columns={columns}
         dataSource={dataSource}
-        bordered
-        size="small"
-        style={{ marginTop: 8 }}
-        pagination={{
-          pageSize: 8,          // 每页条数
-          showSizeChanger: false, // 不允许用户修改每页数量
-          showQuickJumper: true, // 可输入页码跳转
-        }}
-      >
-        <Column title="分类名" dataIndex="name" key="name" />
-        <Column title="别名" dataIndex="category_otherName" key="category_otherName" />
-        <Column title="数量" dataIndex="number" key="number" />
-        <Column title="说明" dataIndex="intro" key="intro" />
-        <Column
-          title="操作"
-          key="action"
-          render={(_, record) => (
-            <Space>
-              <Button type="link" onClick={() => handleEdit(record)}>
-                编辑
-              </Button>
-            </Space>
-          )}
-        />
-      </Table>
-      {/* 合并弹窗 */}
-      <Modal
+      />
+
+      <FormModal
+        title={editingKey ? '编辑分类' : '新增分类'}
+        open={modalOpen}
+        form={form}
+        fields={modalFields}
+        onCancel={closeModal}
+        onFinish={handleSubmit}
+        confirmLoading={submitting}
+      />
+
+      <FormModal
         title="合并分类"
         open={mergeModal}
-        onOk={handleMerge}
+        form={mergeForm}
+        fields={mergeFields}
         onCancel={() => setMergeModal(false)}
-      >
-        <Form form={mergeForm} layout="vertical">
-          <Form.Item
-            name="newName"
-            label="新分类-名称"
-            rules={[{ required: true, message: '请输入新分类名' }]}
-          >
-            <Input placeholder="例如：综合分类" />
-          </Form.Item>
-          <Form.Item
-            name="newcategory_otherName"
-            label="新分类-别名"
-            rules={[{ required: true, message: '请输入新分类别名' }]}
-          >
-            <Input placeholder="例如：综合分类" />
-          </Form.Item>
-          <Form.Item
-            name="newIntro"
-            label="新分类-说明"
-            rules={[{ required: true, message: '请输入新分类说明' }]}
-          >
-            <Input placeholder="例如：综合分类" />
-          </Form.Item>
-        </Form>
-      </Modal>
+        onFinish={handleMerge}
+        confirmLoading={submitting}
+        okText="合并"
+        width={480}
+      />
     </>
   );
 };

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Col, Form, Input, Popconfirm, Row, Select, Space, Table, Tag, message } from 'antd';
+import { Button, Form, Input, Popconfirm, Select, Space, Tag, message } from 'antd';
 import {
   createFriendlink,
   deleteFriendlink,
@@ -7,6 +7,8 @@ import {
   updateFriendlink,
 } from '@/api/friendlink';
 import { getFriendlinkCategoryList } from '@/api/friendlinkCategory';
+import FormModal from '@/components/FormModal';
+import TablePage from '@/components/TablePage';
 
 const Link = () => {
   const [form] = Form.useForm();
@@ -17,6 +19,7 @@ const Link = () => {
   const [editingId, setEditingId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [listLoading, setListLoading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     fetchCategoryList();
@@ -75,10 +78,9 @@ const Link = () => {
     });
   }, [dataSource, filterCategory, keyword]);
 
-  // 规范化状态值，兼容接口返回的状态值不规范的情况
-  const handleSubmit = async () => {
+  // 新增 / 编辑友链
+  const handleSubmit = async (values) => {
     try {
-      const values = await form.validateFields();
       setSubmitting(true);
       const payload = {
         name: values.name,
@@ -96,20 +98,26 @@ const Link = () => {
         message.success('友链已新增');
       }
 
-      form.resetFields();
-      form.setFieldValue('status', 'enabled');
-      setEditingId(null);
+      closeModal();
       await fetchFriendlinkList();
     } catch (error) {
-      if (!error?.errorFields) {
-        message.error(error?.message || error?.msg || '提交失败');
-      }
+      message.error(error?.message || error?.msg || '提交失败');
     } finally {
       setSubmitting(false);
     }
   };
-  // 编辑友链：将数据填入表单，切换到编辑模式
+
+  const openCreateModal = () => {
+    setEditingId(null);
+    form.resetFields();
+    form.setFieldsValue({ status: 'enabled' });
+    setModalOpen(true);
+  };
+
+  // 编辑友链：将数据回填到弹窗表单
   const handleEdit = (record) => {
+    setEditingId(record.id);
+    form.resetFields();
     form.setFieldsValue({
       name: record.name,
       friendlinkCategoryId: Number(record.friendlink_category_id),
@@ -117,193 +125,147 @@ const Link = () => {
       description: record.description,
       status: record.status || 'enabled',
     });
-    setEditingId(record.id);
+    setModalOpen(true);
   };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditingId(null);
+    form.resetFields();
+  };
+
   // 删除友链
   const handleDelete = async (record) => {
     try {
       await deleteFriendlink(record.id);
       message.success('友链已删除');
-      if (editingId === record.id) {
-        form.resetFields();
-        form.setFieldValue('status', 'enabled');
-        setEditingId(null);
-      }
       await fetchFriendlinkList();
     } catch (error) {
       message.error(error?.message || error?.msg || '删除失败');
     }
   };
 
-  // 重置表单 
-  const handleReset = () => {
-    form.resetFields();
-    form.setFieldValue('status', 'enabled');
-    setEditingId(null);
-  };
+  const columns = [
+    { title: '友链名称', dataIndex: 'name', key: 'name', width: 180 },
+    { title: '分类', dataIndex: 'category_name', key: 'category_name', width: 140 },
+    {
+      title: '友链地址',
+      dataIndex: 'url',
+      key: 'url',
+      render: (value) => <a href={value} target="_blank" rel="noreferrer">{value}</a>,
+    },
+    { title: '说明', dataIndex: 'description', key: 'description' },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      render: (value) => <Tag color={value === 'enabled' ? 'green' : 'default'}>{value}</Tag>,
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 160,
+      render: (_, record) => (
+        <Space>
+          <Button type="link" onClick={() => handleEdit(record)}>编辑</Button>
+          <Popconfirm
+            title="确定删除这条友链吗？"
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => handleDelete(record)}
+          >
+            <Button type="link" danger>删除</Button>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
 
-  useEffect(() => {
-    form.setFieldValue('status', 'enabled');
-  }, [form]);
+  const modalFields = [
+    {
+      name: 'name',
+      label: '友链名称',
+      placeholder: '请输入友链名称',
+      rules: [{ required: true, message: '请输入友链名称' }],
+    },
+    {
+      name: 'friendlinkCategoryId',
+      label: '分类',
+      type: 'select',
+      placeholder: '请选择分类',
+      options: categoryOptions,
+      rules: [{ required: true, message: '请选择分类' }],
+    },
+    {
+      name: 'url',
+      label: '友链地址',
+      placeholder: 'https://example.com',
+      rules: [
+        { required: true, message: '请输入友链地址' },
+        { type: 'url', message: '请输入正确的 URL 地址' },
+      ],
+    },
+    {
+      name: 'status',
+      label: '状态',
+      type: 'select',
+      placeholder: '请选择状态',
+      options: [
+        { label: 'enabled', value: 'enabled' },
+        { label: 'disabled', value: 'disabled' },
+      ],
+      rules: [{ required: true, message: '请选择状态' }],
+    },
+    {
+      name: 'description',
+      label: '说明',
+      type: 'textarea',
+      rows: 2,
+      placeholder: '请输入友链说明',
+      rules: [{ required: true, message: '请输入说明' }],
+    },
+  ];
 
   return (
-    <div>
-      <Form form={form} layout="vertical" style={{ marginBottom: 12 }}>
-        <Row gutter={[16, 12]}>
-          <Col xs={24} sm={12} lg={6}>
-            <Form.Item
-              name="name"
-              label="友链名称"
-              rules={[{ required: true, message: '请输入友链名称' }]}
-              style={{ marginBottom: 0 }}
-            >
-              <Input placeholder="请输入友链名称" style={{ width: '100%' }} />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={12} lg={5}>
-            <Form.Item
-              name="friendlinkCategoryId"
-              label="分类"
-              rules={[{ required: true, message: '请选择分类' }]}
-              style={{ marginBottom: 0 }}
-            >
-              <Select
-                options={categoryOptions}
-                placeholder="请选择分类"
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={24} lg={9}>
-            <Form.Item
-              name="url"
-              label="友链地址"
-              rules={[
-                { required: true, message: '请输入友链地址' },
-                { type: 'url', message: '请输入正确的 URL 地址' },
-              ]}
-              style={{ marginBottom: 0 }}
-            >
-              <Input placeholder="https://example.com" style={{ width: '100%' }} />
-            </Form.Item>
-          </Col>
-
-          <Col xs={24} sm={12} lg={4}>
-            <Form.Item
-              name="status"
-              label="状态"
-              initialValue="enabled"
-              rules={[{ required: true, message: '请选择状态' }]}
-              style={{ marginBottom: 0 }}
-            >
-              <Select
-                options={[
-                  { label: 'enabled', value: 'enabled' },
-                  { label: 'disabled', value: 'disabled' },
-                ]}
-                placeholder="请选择状态"
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-          </Col>
-
-          <Col span={24}>
-            <Form.Item
-              name="description"
-              label="说明"
-              rules={[{ required: true, message: '请输入说明' }]}
-              style={{ marginBottom: 0 }}
-            >
-              <Input.TextArea
-                placeholder="请输入友链说明"
-                rows={2}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        <Space style={{ marginTop: 12, marginBottom: 6 }} wrap>
-          <Button type="primary" onClick={handleSubmit}>
-            {submitting ? '提交中...' : (editingId ? '更新' : '新增')}
-          </Button>
-          <Button onClick={handleReset}>清空</Button>
-          <Select
-            allowClear
-            value={filterCategory}
-            onChange={setFilterCategory}
-            placeholder="按分类查询"
-            options={categoryOptions}
-            style={{ width: 180 }}
-          />
-          <Input
-            allowClear
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="按名称、分类、地址、说明查询"
-            style={{ width: 260 }}
-          />
-        </Space>
-      </Form>
-
-      <Table
-        rowKey="id"
+    <>
+      <TablePage
+        toolbar={(
+          <Space wrap>
+            <Button type="primary" onClick={openCreateModal}>新增友链</Button>
+            <Select
+              allowClear
+              value={filterCategory}
+              onChange={setFilterCategory}
+              placeholder="按分类查询"
+              options={categoryOptions}
+              style={{ width: 180 }}
+            />
+            <Input
+              allowClear
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="按名称、分类、地址、说明查询"
+              style={{ width: 260 }}
+            />
+          </Space>
+        )}
+        extra={<Button onClick={fetchFriendlinkList} loading={listLoading}>刷新</Button>}
+        columns={columns}
         dataSource={filteredData}
         loading={listLoading}
-        bordered
-        pagination={{
-          pageSize: 8,
-          showSizeChanger: false,
-          showQuickJumper: true,
-          showTotal: (total) => `共 ${total} 条`,
-        }}
-      >
-        <Table.Column title="友链名称" dataIndex="name" key="name" width={180} />
-        <Table.Column title="分类" dataIndex="category_name" key="category_name" width={140} />
-        <Table.Column
-          title="友链地址"
-          dataIndex="url"
-          key="url"
-          render={(value) => (
-            <a href={value} target="_blank" rel="noreferrer">{value}</a>
-          )}
-        />
-        <Table.Column title="说明" dataIndex="description" key="description" />
-        <Table.Column
-          title="状态"
-          dataIndex="status"
-          key="status"
-          width={120}
-          render={(value) => (
-            <Tag color={value === 'enabled' ? 'green' : 'default'}>{value}</Tag>
-          )}
-        />
-        <Table.Column
-          title="操作"
-          key="action"
-          width={160}
-          render={(_, record) => (
-            <Space>
-              <Button type="link" onClick={() => handleEdit(record)}>
-                编辑
-              </Button>
-              <Popconfirm
-                title="确定删除这条友链吗？"
-                okText="确定"
-                cancelText="取消"
-                onConfirm={() => handleDelete(record)}
-              >
-                <Button type="link" danger>
-                  删除
-                </Button>
-              </Popconfirm>
-            </Space>
-          )}
-        />
-      </Table>
-    </div>
+      />
+
+      <FormModal
+        title={editingId ? '编辑友链' : '新增友链'}
+        open={modalOpen}
+        form={form}
+        fields={modalFields}
+        onCancel={closeModal}
+        onFinish={handleSubmit}
+        confirmLoading={submitting}
+      />
+    </>
   );
 };
 

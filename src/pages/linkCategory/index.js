@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Form, Input, InputNumber, Popconfirm, Select, Space, Table, Tag, message } from 'antd';
+import { Button, Form, Input, Popconfirm, Space, Tag, message } from 'antd';
 import {
   createFriendlinkCategory,
   deleteFriendlinkCategory,
   getFriendlinkCategoryList,
   updateFriendlinkCategory,
 } from '@/api/friendlinkCategory';
+import FormModal from '@/components/FormModal';
+import TablePage from '@/components/TablePage';
 
 const LinkCategory = () => {
     const normalizeStatus = (value) => (String(value || '').toLowerCase() === 'disabled' ? 'disabled' : 'enabled');
@@ -16,6 +18,7 @@ const LinkCategory = () => {
   const [editingId, setEditingId] = useState(null);
   const [listLoading, setListLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const fetchCategoryList = useCallback(async () => {
     try {
@@ -53,9 +56,9 @@ const LinkCategory = () => {
     });
   }, [dataSource, keyword]);
 
-  const handleSubmit = async () => {
+  // 新增 / 编辑友链分类
+  const handleSubmit = async (values) => {
     try {
-      const values = await form.validateFields();
       setSubmitting(true);
       const payload = {
         name: values.name,
@@ -72,166 +75,148 @@ const LinkCategory = () => {
         message.success('友链分类已新增');
       }
 
-      form.resetFields();
-      form.setFieldValue('status', 'enabled');
-      form.setFieldValue('sortOrder', 100);
-      setEditingId(null);
+      closeModal();
       await fetchCategoryList();
     } catch (error) {
-      if (!error?.errorFields) {
-        message.error(error?.message || error?.msg || '提交失败');
-      }
+      message.error(error?.message || error?.msg || '提交失败');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const openCreateModal = () => {
+    setEditingId(null);
+    form.resetFields();
+    form.setFieldsValue({ status: 'enabled', sortOrder: 100 });
+    setModalOpen(true);
+  };
+
   const handleEdit = (record) => {
+    setEditingId(record.id);
+    form.resetFields();
     form.setFieldsValue({
       name: record.name,
       slug: record.slug,
       sortOrder: Number(record.sort_order ?? 100),
       status: normalizeStatus(record.status),
     });
-    setEditingId(record.id);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditingId(null);
+    form.resetFields();
   };
 
   const handleDelete = async (record) => {
     try {
       await deleteFriendlinkCategory(record.id);
       message.success('友链分类已删除');
-      if (editingId === record.id) {
-        form.resetFields();
-        form.setFieldValue('status', 'enabled');
-        form.setFieldValue('sortOrder', 100);
-        setEditingId(null);
-      }
       await fetchCategoryList();
     } catch (error) {
       message.error(error?.message || error?.msg || '删除失败');
     }
   };
 
-  const handleReset = () => {
-    form.resetFields();
-    form.setFieldValue('status', 'enabled');
-    form.setFieldValue('sortOrder', 100);
-    setEditingId(null);
-  };
+  const columns = [
+    { title: '分类名称', dataIndex: 'name', key: 'name', width: 180 },
+    { title: 'slug', dataIndex: 'slug', key: 'slug' },
+    { title: '排序', dataIndex: 'sort_order', key: 'sort_order', width: 120 },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      render: (value) => (
+        <Tag color={normalizeStatus(value) === 'enabled' ? 'green' : 'default'}>
+          {normalizeStatus(value)}
+        </Tag>
+      ),
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 160,
+      render: (_, record) => (
+        <Space>
+          <Button type="link" onClick={() => handleEdit(record)}>编辑</Button>
+          <Popconfirm
+            title="确定删除这条分类吗？"
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => handleDelete(record)}
+          >
+            <Button type="link" danger>删除</Button>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
 
-  useEffect(() => {
-    form.setFieldValue('status', 'enabled');
-    form.setFieldValue('sortOrder', 100);
-  }, [form]);
+  const modalFields = [
+    {
+      name: 'name',
+      label: '分类名称',
+      placeholder: '请输入分类名称',
+      rules: [{ required: true, message: '请输入分类名称' }],
+    },
+    {
+      name: 'slug',
+      label: 'slug',
+      placeholder: '例如：dev-tools',
+      rules: [{ required: true, message: '请输入 slug' }],
+    },
+    {
+      name: 'sortOrder',
+      label: '排序',
+      type: 'number',
+      min: 0,
+      rules: [{ required: true, message: '请输入排序值' }],
+    },
+    {
+      name: 'status',
+      label: '状态',
+      type: 'select',
+      options: [
+        { label: 'enabled', value: 'enabled' },
+        { label: 'disabled', value: 'disabled' },
+      ],
+      rules: [{ required: true, message: '请选择状态' }],
+    },
+  ];
 
   return (
-    <div>
-      <Form form={form} layout="vertical">
-        <Space align="start" style={{ display: 'flex', marginBottom: 16 }} size={16} wrap>
-          <Form.Item
-            name="name"
-            label="分类名称"
-            rules={[{ required: true, message: '请输入分类名称' }]}
-            style={{ minWidth: 220 }}
-          >
-            <Input placeholder="请输入分类名称" />
-          </Form.Item>
-          <Form.Item
-            name="slug"
-            label="slug"
-            rules={[{ required: true, message: '请输入 slug' }]}
-            style={{ minWidth: 220 }}
-          >
-            <Input placeholder="例如：dev-tools" />
-          </Form.Item>
-          <Form.Item
-            name="sortOrder"
-            label="排序"
-            rules={[{ required: true, message: '请输入排序值' }]}
-            initialValue={100}
-            style={{ width: 140 }}
-          >
-            <InputNumber min={0} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item
-            name="status"
-            label="状态"
-            initialValue="enabled"
-            rules={[{ required: true, message: '请选择状态' }]}
-            style={{ width: 140 }}
-          >
-            <Select
-              options={[
-                { label: 'enabled', value: 'enabled' },
-                { label: 'disabled', value: 'disabled' },
-              ]}
+    <>
+      <TablePage
+        toolbar={(
+          <Space wrap>
+            <Button type="primary" onClick={openCreateModal}>新增分类</Button>
+            <Input
+              allowClear
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="按分类名称、slug、状态查询"
+              style={{ width: 260 }}
             />
-          </Form.Item>
-        </Space>
-
-        <Space style={{ marginBottom: 16 }} wrap>
-          <Button type="primary" onClick={handleSubmit}>
-            {submitting ? '提交中...' : (editingId ? '更新' : '新增')}
-          </Button>
-          <Button onClick={handleReset}>清空</Button>
-          <Input
-            allowClear
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="按分类名称、slug、状态查询"
-            style={{ width: 260 }}
-          />
-        </Space>
-      </Form>
-
-      <Table
-        rowKey="id"
+          </Space>
+        )}
+        extra={<Button onClick={fetchCategoryList} loading={listLoading}>刷新</Button>}
+        columns={columns}
         dataSource={filteredData}
         loading={listLoading}
-        bordered
-        pagination={{
-          pageSize: 8,
-          showSizeChanger: false,
-          showQuickJumper: true,
-          showTotal: (total) => `共 ${total} 条`,
-        }}
-      >
-        <Table.Column title="分类名称" dataIndex="name" key="name" width={180} />
-        <Table.Column title="slug" dataIndex="slug" key="slug" />
-        <Table.Column title="排序" dataIndex="sort_order" key="sort_order" width={120} />
-        <Table.Column
-          title="状态"
-          dataIndex="status"
-          key="status"
-          width={120}
-          render={(value) => (
-            <Tag color={normalizeStatus(value) === 'enabled' ? 'green' : 'default'}>{normalizeStatus(value)}</Tag>
-          )}
-        />
-        <Table.Column
-          title="操作"
-          key="action"
-          width={160}
-          render={(_, record) => (
-            <Space>
-              <Button type="link" onClick={() => handleEdit(record)}>
-                编辑
-              </Button>
-              <Popconfirm
-                title="确定删除这条分类吗？"
-                okText="确定"
-                cancelText="取消"
-                onConfirm={() => handleDelete(record)}
-              >
-                <Button type="link" danger>
-                  删除
-                </Button>
-              </Popconfirm>
-            </Space>
-          )}
-        />
-      </Table>
-    </div>
+      />
+
+      <FormModal
+        title={editingId ? '编辑友链分类' : '新增友链分类'}
+        open={modalOpen}
+        form={form}
+        fields={modalFields}
+        onCancel={closeModal}
+        onFinish={handleSubmit}
+        confirmLoading={submitting}
+      />
+    </>
   );
 };
 

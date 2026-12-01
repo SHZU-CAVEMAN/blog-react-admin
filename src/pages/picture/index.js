@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, Col, Empty, Image, Input, Popconfirm, Row, Segmented, Space, Table, Typography, Upload, message ,Tooltip} from 'antd';
+import { Button, Card, Col, Empty, Image, Input, Popconfirm, Row, Segmented, Space, Typography, Upload, message ,Tooltip} from 'antd';
 import { DeleteOutlined, ReloadOutlined, UnorderedListOutlined, UploadOutlined, AppstoreOutlined } from '@ant-design/icons';
 import { deletePictureFile, getPictureList, uploadSingleFile } from '@/api/upload';
+import TablePage from '@/components/TablePage';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -183,54 +184,103 @@ const Picture = () => {
       </Row>
     );
   };
-  // 渲染图片列表
-  const renderList = () => {
-    return (
-      <Table
-        rowKey="id"
-        dataSource={filteredPictures}
-        loading={loading}
-        bordered
-        pagination={{
-          pageSize: 8,
-          showSizeChanger: false,
-          showQuickJumper: true,
-          showTotal: (total) => `共 ${total} 条`,
+  // 图片列表模式的列定义
+  const listColumns = [
+    {
+      title: '预览',
+      key: 'preview',
+      width: 120,
+      render: (_, record) => <Image src={record.url} alt={record.name} width={80} height={80} style={{ objectFit: 'cover' }} />,
+    },
+    { title: '图片名称', dataIndex: 'name', key: 'name', width: 180 },
+    {
+      title: '图片链接',
+      dataIndex: 'url',
+      key: 'url',
+      render: (value) => <Paragraph copyable={{ text: value }} style={{ marginBottom: 0 }}>{value}</Paragraph>,
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 120,
+      render: (_, record) => (
+        <Popconfirm
+          title="确定删除这张图片吗？"
+          okText="确定"
+          cancelText="取消"
+          onConfirm={() => handleDelete(record)}
+        >
+          <Button type="link" danger loading={deletingName === record.name}>
+            删除
+          </Button>
+        </Popconfirm>
+      ),
+    },
+  ];
+
+  const toolbar = (
+    <Space wrap>
+      <Upload
+        accept="image/*"
+        beforeUpload={(file) => {
+          if (!file.type || !file.type.startsWith('image/')) {
+            message.warning('只能上传图片文件');
+            return Upload.LIST_IGNORE;
+          }
+          setSelectedFile(file);
+          return false;
+        }}
+        maxCount={1}
+        showUploadList={selectedFile ? [{ uid: selectedFile.uid || selectedFile.name, name: selectedFile.name, status: 'done' }] : false}
+        onRemove={() => {
+          setSelectedFile(null);
         }}
       >
-        <Table.Column
-          title="预览"
-          key="preview"
-          width={120}
-          render={(_, record) => <Image src={record.url} alt={record.name} width={80} height={80} style={{ objectFit: 'cover' }} />}
-        />
-        <Table.Column title="图片名称" dataIndex="name" key="name" width={180} />
-        <Table.Column
-          title="图片链接"
-          dataIndex="url"
-          key="url"
-          render={(value) => <Paragraph copyable={{ text: value }} style={{ marginBottom: 0 }}>{value}</Paragraph>}
-        />
-        <Table.Column
-          title="操作"
-          key="action"
-          width={120}
-          render={(_, record) => (
-            <Popconfirm
-              title="确定删除这张图片吗？"
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => handleDelete(record)}
-            >
-              <Button type="link" danger loading={deletingName === record.name}>
-                删除
-              </Button>
-            </Popconfirm>
-          )}
-        />
-      </Table>
+        <Button icon={<UploadOutlined />}>选择图片</Button>
+      </Upload>
+      <Button type="primary" onClick={handleUpload} loading={uploading}>
+        上传
+      </Button>
+      <Button icon={<ReloadOutlined />} onClick={fetchPictures} loading={loading}>
+        刷新
+      </Button>
+      <Input
+        allowClear
+        value={keyword}
+        onChange={(event) => setKeyword(event.target.value)}
+        placeholder="按图片名或链接查询"
+        style={{ width: 260 }}
+      />
+      <Segmented
+        value={viewMode}
+        onChange={setViewMode}
+        options={[
+          { label: '网格', value: 'grid', icon: <AppstoreOutlined /> },
+          { label: '列表', value: 'list', icon: <UnorderedListOutlined /> },
+        ]}
+      />
+      <Segmented
+        value={showScope}
+        onChange={setShowScope}
+        options={[
+          { label: `原图(${scopeCounts.originalCount})`, value: 'original' },
+          { label: `全部(${scopeCounts.allCount})`, value: 'all' },
+        ]}
+      />
+    </Space>
+  );
+
+  if (viewMode === 'list') {
+    return (
+      <TablePage
+        toolbar={toolbar}
+        columns={listColumns}
+        dataSource={filteredPictures}
+        loading={loading}
+        rowKey="id"
+      />
     );
-  };
+  }
 
   return (
     <Card>
@@ -242,57 +292,9 @@ const Picture = () => {
           </Paragraph>
         </div>
 
-        <Space wrap>
-          <Upload
-            accept="image/*"
-            beforeUpload={(file) => {
-              if (!file.type || !file.type.startsWith('image/')) {
-                message.warning('只能上传图片文件');
-                return Upload.LIST_IGNORE;
-              }
-              setSelectedFile(file);
-              return false;
-            }}
-            maxCount={1}
-            showUploadList={selectedFile ? [{ uid: selectedFile.uid || selectedFile.name, name: selectedFile.name, status: 'done' }] : false}
-            onRemove={() => {
-              setSelectedFile(null);
-            }}
-          >
-            <Button icon={<UploadOutlined />}>选择图片</Button>
-          </Upload>
-          <Button type="primary" onClick={handleUpload} loading={uploading}>
-            上传
-          </Button>
-          <Button icon={<ReloadOutlined />} onClick={fetchPictures} loading={loading}>
-            刷新
-          </Button>
-          <Input
-            allowClear
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="按图片名或链接查询"
-            style={{ width: 260 }}
-          />
-          <Segmented
-            value={viewMode}
-            onChange={setViewMode}
-            options={[
-              { label: '网格', value: 'grid', icon: <AppstoreOutlined /> },
-              { label: '列表', value: 'list', icon: <UnorderedListOutlined /> },
-            ]}
-          />
-          <Segmented
-            value={showScope}
-            onChange={setShowScope}
-            options={[
-              { label: `原图(${scopeCounts.originalCount})`, value: 'original' },
-              { label: `全部(${scopeCounts.allCount})`, value: 'all' },
-            ]}
-          />
-        </Space>
+        {toolbar}
 
-        {viewMode === 'grid' ? renderGrid() : renderList()}
+        {renderGrid()}
       </Space>
     </Card>
   );

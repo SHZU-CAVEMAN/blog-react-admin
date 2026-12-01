@@ -1,0 +1,87 @@
+.table-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    padding-bottom: 1vh;
+}
+
+/* 让 keep-alive 中的表格页获得确定高度 */
+.body-content-page > .keep-alive-page.active:has(.table-page) {
+    height: 100%;
+}
+
+.table-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.table-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+}
+
+.table-page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-color-primary, #1f1f1f);
+}
+
+.table-page-toolbar,
+.table-page-extra {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.table-page-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.table-page-body .ant-table {
+    background: transparent;
+}
+
+.table-page-body .ant-table-thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #e8e8e8 !important;
+}
+
+.table-page-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 12px;
+}
+
+body.theme-dark .table-page-body {
+    background: #1f1f1f;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-dark .table-page-body .ant-table-thead > tr > th {
+    background: #2a2a2a;
+}
+
+body.theme-dark .table-page-title {
+    color: #e9eaec;
+}
