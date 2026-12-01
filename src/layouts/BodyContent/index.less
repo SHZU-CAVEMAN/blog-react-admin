@@ -1,10 +1,26 @@
 ﻿/* 内容区容器：flex 列式布局，面包屑占自然高度，页面内容占剩余空间 */
 .body-content-wrap {
 width: 100%;
+max-width: 100%;
+margin: 0 auto;
+box-sizing: border-box;
 height: 100%;
 min-width: 0;
 display: flex;
 flex-direction: column;
+}
+
+/* 大屏限制内容宽度，两侧自动留白 */
+@media (min-width: 1600px) {
+  .body-content-wrap {
+    max-width: 1440px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .body-content-wrap {
+    max-width: 1600px;
+  }
 }
 
 /* 页面内容区域：仅保留纵向滚动，禁用横向滚动 */
