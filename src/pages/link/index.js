@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Form, Input, Popconfirm, Select, Space, Tag, message } from 'antd';
+import { Button, Form, Input, Popconfirm, Select, Space, Tag, Tooltip, message } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import {
   createFriendlink,
@@ -153,7 +153,13 @@ const Link = () => {
       title: '友链地址',
       dataIndex: 'url',
       key: 'url',
-      render: (value) => <a href={value} target="_blank" rel="noreferrer">{value}</a>,
+      width: 220,
+      ellipsis: { showTitle: false },
+      render: (value) => (
+        <Tooltip placement="topLeft" title={value}>
+          <a href={value} target="_blank" rel="noreferrer">{value}</a>
+        </Tooltip>
+      ),
     },
     { title: '说明', dataIndex: 'description', key: 'description' },
     {
