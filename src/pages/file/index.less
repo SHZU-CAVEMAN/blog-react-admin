@@ -3,72 +3,99 @@ html, body {
   overflow: hidden; //最外层禁用滚动
 }
 
-.file-page-card {
-  min-height: calc(100vh - 120px);
+.file-page {
+  display: flex;
+  flex-direction: column;
   height: calc(100vh - 120px); //固定一个高度，外层不参与滚动
+  min-height: 420px;
   overflow: hidden;
 }
 
 .file-page-layout {
-  min-height: calc(100vh - 120px);
-  height: calc(100vh - 120px);
+  flex: 1;
+  min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
-.file-page-sidebar {
-  position: sticky;
-  top: 12px;
-  z-index: 2;
-  align-self: flex-start;
-  max-height: calc(100vh - 140px);
+.file-page-layout > .ant-col {
+  display: flex;
+  height: 100%;
+  min-width: 0;
 }
 
-.file-page-sidebar-card {
-  height: calc(100vh - 160px);
-  min-height: 420px;
-  overflow: hidden;
+.file-page-sidebar,
+.file-page-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
   border: 1px solid #f0f0f0;
   border-radius: 8px;
   background: #fff;
-  display: flex;
-  flex-direction: column;
 }
 
-.file-image-preview {
-  background: #fafafa;
-}
-
+/* 目录树标题行：只占一行高度，不再使用 Card 头 */
 .file-page-sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  border-bottom: 1px solid #f0f0f0;
+  min-height: 24px;
 }
 
 .file-page-sidebar-title {
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1;
 }
 
-.file-page-panel {
+/* 当前目录提示：单行省略，避免撑开控件 */
+.file-page-current-path {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: calc(100% - 46px);
-  min-height: 0;
-  padding: 10px 12px 12px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.45);
 }
 
-.file-page-panel--right {
-  height: calc(100vh - 220px);
-  min-height: 420px;
-  overflow: hidden;
+.file-page-dir-actions .ant-btn {
+  padding-inline: 6px;
+}
+
+.file-page-tree-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 -6px;
+  padding: 2px 6px 0;
+}
+
+.file-page-tree-scroll .ant-tree {
+  font-size: 13px;
+}
+
+.file-page-tree-scroll .ant-tree .ant-tree-node-content-wrapper {
+  min-height: 24px;
+  line-height: 24px;
 }
 
 .file-page-toolbar {
+  display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding-bottom: 6px;
+  border-bottom: 1px solid #f0f0f0;
   background: #fff;
   z-index: 1;
 }
@@ -84,21 +111,82 @@ html, body {
   font-size: 12px;
 }
 
-body.theme-dark .file-page-card .ant-card-body {
-  background: transparent;
+.file-image-card {
+  height: 100%;
+  border-radius: 6px;
 }
 
-body.theme-dark .file-page-sidebar-card {
+.file-image-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.file-image-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.file-image-delete {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.file-image-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.file-image-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-image-url {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.file-image-url-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body.theme-dark .file-page-sidebar,
+body.theme-dark .file-page-content {
   border-color: #4a5561;
   background: #38414b;
 }
 
-body.theme-dark .file-page-sidebar-header {
+body.theme-dark .file-page-toolbar {
   border-bottom-color: #4a5561;
+  background: #38414b;
 }
 
-body.theme-dark .file-page-toolbar {
-  background: #38414b;
+body.theme-dark .file-page-current-path {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 body.theme-dark .file-image-preview {

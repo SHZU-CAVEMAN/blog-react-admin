@@ -2,7 +2,8 @@ import { memo, useState, useEffect, useRef, useCallback } from 'react';
 import MDEditor from '@uiw/react-md-editor';
 import dayjs from 'dayjs';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Form, Button ,Drawer, message } from 'antd';
+import { Form, Button, Drawer, Space, message } from 'antd';
+import { ClearOutlined, FileAddOutlined, ProfileOutlined, SaveOutlined } from '@ant-design/icons';
 import { getCategoryList } from '@/api/category';
 import { addArticle, updateArticle, getArticleById, publishArticle } from '@/api/article';
 import ArticleBaseFields from '@/components/ArticleBaseFields';
@@ -12,7 +13,7 @@ import './index.less';
 const ARTICLE_CACHE_PREFIX = 'article:create:cache:'; // 后端文章缓存 key 前缀
 const ARTICLE_DRAFT_PREFIX = 'article:create:draft:'; // 未保存到后端的草稿 key 前缀
 const ARTICLE_FORM_KEYS = ['title', 'picture', 'categoryId', 'publishTime', 'summary', 'status'];
-const EMPTY_ARTICLE = { title: '', picture: '', categoryId: '', publishTime: '', summary: '', status: '', content: '**Hello Markdown**' };
+const EMPTY_ARTICLE = { title: '', picture: '', categoryId: '', publishTime: '', summary: '', status: '', content: '愉快地开始记录吧 ~' };
 
 // 正文不变时跳过 Markdown 编辑器的高成本重渲染。
 const ArticleMarkdownEditor = memo(({ value, onChange }) => (
@@ -62,7 +63,7 @@ const isArticleChanged = (current, baseline) => (
 
 const ArticleCreate = () => {
   const { isDark } = useThemeMode();
-  const [content, setContent] = useState('**Hello Markdown**');
+  const [content, setContent] = useState('愉快地开始记录吧 ~');
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [submittingAction, setSubmittingAction] = useState(''); // 当前提交动作：'add' | 'update' | 'publish'
   const [form] = Form.useForm();
@@ -362,34 +363,34 @@ const ArticleCreate = () => {
                   />
                 </Form>
               </Drawer>
-        <Form.Item style={{ marginTop: 0, marginBottom: 5, textAlign: 'left' }}>
-          <Button
-            style={{ marginRight: 8 }}
-            onClick={handleCreateNew}
-            loading={submittingAction === 'create'}
-          >
-            新建文章
-          </Button>
-          <Button
-            style={{ marginRight: 8 }}
-            onClick={() => handleSubmitByAction('save')}
-            loading={submittingAction === 'save'}
-          >
-            保存
-          </Button>
-          <Button
-            style={{ marginRight: 8 }}
-            onClick={handleClearAll}
-          >
-            清空信息
-          </Button>
-          <Button
-            style={{ marginRight: 8 }}
-            onClick={() => setFormDrawerOpen(!formDrawerOpen)}
-          >
-            文章信息
-          </Button>
-        </Form.Item>
+        <div className="article-create-toolbar">
+          <Space size={8} wrap>
+            <Button
+              icon={<FileAddOutlined />}
+              onClick={handleCreateNew}
+              loading={submittingAction === 'create'}
+            >
+              新建文章
+            </Button>
+            <Button
+              type="primary"
+              icon={<SaveOutlined />}
+              onClick={() => handleSubmitByAction('save')}
+              loading={submittingAction === 'save'}
+            >
+              保存
+            </Button>
+            <Button
+              icon={<ProfileOutlined />}
+              onClick={() => setFormDrawerOpen(!formDrawerOpen)}
+            >
+              文章信息
+            </Button>
+            <Button danger icon={<ClearOutlined />} onClick={handleClearAll}>
+              清空信息
+            </Button>
+          </Space>
+        </div>
         <Form.Item className="article-create-editor-item">
           <ArticleMarkdownEditor
             value={content}

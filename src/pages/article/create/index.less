@@ -18,6 +18,16 @@
     min-height: 0;
 }
 
+/* 顶部操作栏：左侧一组主操作，右侧放破坏性操作 */
+.article-create-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
 .article-create-editor-item {
     flex: 1;
     min-height: 0;
@@ -33,8 +43,17 @@
 
 .article-md-editor {
     border: 1px solid #d9d9d9;
-    border-radius: 10px;
+    border-radius: 0;
     overflow: hidden;
+}
+
+/* 编辑器内部各层也去掉圆角，避免内部残留圆角 */
+.article-md-editor.w-md-editor,
+.article-md-editor .w-md-editor-toolbar,
+.article-md-editor .w-md-editor-content,
+.article-md-editor .w-md-editor-input,
+.article-md-editor .w-md-editor-preview {
+    border-radius: 0;
 }
 
 .article-md-editor .w-md-editor-toolbar {

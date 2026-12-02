@@ -12,7 +12,7 @@ import {
 } from '@/api/fileUpload';
 import './index.less';
 
-const { Paragraph, Text } = Typography;
+const { Text } = Typography;
 const ROOT_KEY = '__root__';
 
 // 将目录路径转换为树节点的唯一 key，根节点使用固定占位值。
@@ -83,48 +83,51 @@ const FileImageCard = memo(({
   onToggleSelect,
 }) => {
   return (
-    <Card
-      size="small"
-      style={{ height: '100%' }}
-      bodyStyle={{ padding: 12 }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div className="file-image-preview" style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', borderRadius: 6, padding: 8 }}>
-          <Image
-            src={record.url}
-            alt={record.name}
-            width="100%"
-            height={140}
-            style={{ objectFit: 'cover', borderRadius: 6 }}
-          />
-          <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Popconfirm
-              title="确定删除这张图片吗？"
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => onDelete(record)}
-            >
-              <Button
-                type="text"
-                danger
-                size="small"
-                icon={<DeleteOutlined />}
-                loading={deletingFileName === record.name}
-                style={{ padding: 0, width: 24, height: 24, borderRadius: '50%', background: 'rgba(255,255,255,0.9)' }}
-              />
-            </Popconfirm>
-            <Checkbox checked={selected} onChange={() => onToggleSelect(record.name)} />
-          </div>
+    <Card size="small" className="file-image-card" styles={{ body: { padding: 8 } }}>
+      <div className="file-image-preview">
+        <Image
+          src={record.url}
+          alt={record.name}
+          width="100%"
+          height={120}
+          style={{ objectFit: 'cover', borderRadius: 4 }}
+        />
+        <div className="file-image-actions">
+          <Popconfirm
+            title="确定删除这张图片吗？"
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => onDelete(record)}
+          >
+            <Button
+              type="text"
+              danger
+              size="small"
+              icon={<DeleteOutlined />}
+              loading={deletingFileName === record.name}
+              className="file-image-delete"
+            />
+          </Popconfirm>
+          <Checkbox checked={selected} onChange={() => onToggleSelect(record.name)} />
         </div>
-        <Text type="secondary" className="file-page-meta-text">
-          {record.relativePath || '-'}
+      </div>
+      <div className="file-image-meta">
+        <Text type="secondary" className="file-page-meta-text file-image-name" title={record.name}>
+          {record.name}
         </Text>
         <Text type="secondary" className="file-page-meta-text">
           {formatFileSize(record.size)}
         </Text>
-        <Paragraph copyable={{ text: record.url }} className="file-page-meta-text" style={{ marginBottom: 0 }}>
+      </div>
+      <div className="file-image-url">
+        <Text type="secondary" className="file-page-meta-text file-image-url-text" title={record.url}>
           {record.url}
-        </Paragraph>
+        </Text>
+        <Text
+          type="secondary"
+          className="file-page-meta-text"
+          copyable={{ text: record.url, tooltips: ['复制链接', '已复制'] }}
+        />
       </div>
     </Card>
   );
@@ -353,149 +356,151 @@ const FilePage = () => {
 
   return (
     // 页面整体容器，左侧为目录树，右侧为图片列表。
-    <Card bodyStyle={{ padding: 8 }} className="file-page-card">
-      <Space direction="vertical" size={6} style={{ width: '100%' }}>
-        <Row gutter={8} className="file-page-layout">
-          <Col xs={24} md={8} lg={7} xl={6}>
-            {/* 左侧目录管理区域 */}
-            <div className="file-page-sidebar">
-              <Card
-                title="目录树"
+    <div className="file-page">
+      <Row gutter={8} className="file-page-layout">
+        <Col xs={24} md={8} lg={7} xl={6}>
+          {/* 左侧目录管理区域 */}
+          <div className="file-page-sidebar">
+            <div className="file-page-sidebar-header">
+              <span className="file-page-sidebar-title">目录树</span>
+              <Button
                 size="small"
-                bodyStyle={{ padding: 10, height: '100%' }}
-                extra={<Button size="small" icon={<ReloadOutlined />} onClick={fetchTree} loading={treeLoading}>刷新</Button>}
-                className="file-page-sidebar-card"
-              >
-                <div className="file-page-panel">
-                  <Text type="secondary">当前目录：{toPathLabel(selectedPath)}</Text>
-
-                  <Space.Compact style={{ width: '100%' }}>
-                    <Input
-                      value={newDirName}
-                      onChange={(e) => setNewDirName(e.target.value)}
-                      placeholder="在当前目录下新建子目录"
-                    />
-                    <Button type="primary" icon={<FolderAddOutlined />} onClick={handleCreateDir} loading={creatingDir}>
-                      新建
-                    </Button>
-                  </Space.Compact>
-
-                  <Space>
-                    <Popconfirm
-                      title={`确定删除目录 ${toPathLabel(selectedPath)} 吗？`}
-                      description={recursiveDelete ? '将递归删除目录及全部内容' : '仅删除空目录'}
-                      onConfirm={handleDeleteDir}
-                      okText="删除"
-                      cancelText="取消"
-                      disabled={!selectedPath}
-                    >
-                      <Button
-                        danger
-                        icon={<DeleteOutlined />}
-                        disabled={!selectedPath}
-                        loading={deletingDir}
-                      >
-                        删除目录
-                      </Button>
-                    </Popconfirm>
-                    <Button
-                      icon={<FolderOpenOutlined />}
-                      type={recursiveDelete ? 'primary' : 'default'}
-                      onClick={() => setRecursiveDelete((v) => !v)}
-                    >
-                      {recursiveDelete ? '递归删除:开' : '递归删除:关'}
-                    </Button>
-                  </Space>
-
-                  <div className="file-page-scroll-panel">
-                    <Tree
-                      showLine={{ showLeafIcon: false }}
-                      blockNode
-                      treeData={treeData}
-                      selectedKeys={[selectedKey]}
-                      expandedKeys={expandedKeys}
-                      onExpand={(keys) => setExpandedKeys(keys)}
-                      onSelect={(keys) => {
-                        const nextKey = keys?.[0] || ROOT_KEY;
-                        setSelectedKey(nextKey);
-                      }}
-                    />
-                  </div>
-                </div>
-              </Card>
+                type="text"
+                icon={<ReloadOutlined />}
+                onClick={fetchTree}
+                loading={treeLoading}
+                title="刷新目录树"
+              />
             </div>
-          </Col>
 
-          <Col xs={24} md={16} lg={17} xl={18}>
-            {/* 右侧图片管理区域 */}
-            <Card title="目录图片" size="small" bodyStyle={{ padding: 10 }}>
-              <div className="file-page-panel file-page-panel--right">
-                <div className="file-page-toolbar">
-                  <Space wrap>
-                    <Upload
-                      accept="image/*"
-                      beforeUpload={(file) => {
-                        if (!file.type || !file.type.startsWith('image/')) {
-                          message.warning('只能上传图片文件');
-                          return Upload.LIST_IGNORE;
-                        }
-                        setSelectedFile(file);
-                        return false;
-                      }}
-                      maxCount={1}
-                      showUploadList={selectedFile ? [{ uid: selectedFile.uid || selectedFile.name, name: selectedFile.name, status: 'done' }] : false}
-                      onRemove={() => setSelectedFile(null)}
-                    >
-                      <Button icon={<UploadOutlined />}>选择图片</Button>
-                    </Upload>
+            <Space.Compact size="small" style={{ width: '100%' }}>
+              <Input
+                size="small"
+                value={newDirName}
+                onChange={(e) => setNewDirName(e.target.value)}
+                placeholder="在当前目录下新建子目录"
+              />
+              <Button size="small" type="primary" icon={<FolderAddOutlined />} onClick={handleCreateDir} loading={creatingDir}>
+                新建
+              </Button>
+            </Space.Compact>
 
-                    <Button type="primary" onClick={handleUpload} loading={uploading}>上传到当前目录</Button>
-                    <Button
-                      type="primary"
-                      disabled={!selectedImageNames.length}
-                      onClick={() => setMoveModalVisible(true)}
-                    >
-                      移动到新目录
-                    </Button>
-                    <Button icon={<ReloadOutlined />} onClick={refreshAll} loading={filesLoading || treeLoading}>刷新</Button>
-                    <Button onClick={toggleSelectAll}>
-                      {filteredFiles.length > 0 && filteredFiles.every((item) => selectedImageNames.includes(item.name)) ? '全不选' : '全选'}
-                    </Button>
-                  </Space>
+            <Space size={4} wrap className="file-page-dir-actions">
+              <Popconfirm
+                title={`确定删除目录 ${toPathLabel(selectedPath)} 吗？`}
+                description={recursiveDelete ? '将递归删除目录及全部内容' : '仅删除空目录'}
+                onConfirm={handleDeleteDir}
+                okText="删除"
+                cancelText="取消"
+                disabled={!selectedPath}
+              >
+                <Button
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  disabled={!selectedPath}
+                  loading={deletingDir}
+                >
+                  删除目录
+                </Button>
+              </Popconfirm>
+              <Button
+                size="small"
+                icon={<FolderOpenOutlined />}
+                type={recursiveDelete ? 'primary' : 'default'}
+                onClick={() => setRecursiveDelete((v) => !v)}
+              >
+                {recursiveDelete ? '递归删除:开' : '递归删除:关'}
+              </Button>
+            </Space>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-                    <Text type="secondary" className="file-page-meta-text">当前目录：{toPathLabel(selectedPath)}</Text>
-                    <Text type="secondary" className="file-page-meta-text">共 {filteredFiles.length} 项 / 已选 {selectedImageNames.length} 张</Text>
-                  </div>
-                </div>
+            <div className="file-page-current-path" title={toPathLabel(selectedPath)}>
+              <FolderOpenOutlined /> {toPathLabel(selectedPath)}
+            </div>
 
-                <div className="file-page-scroll-panel">
-                  {filteredFiles.length > 0 ? (
-                    <List
-                      grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3, xl: 3 }}
-                      dataSource={filteredFiles}
-                      loading={filesLoading}
-                      renderItem={(record) => (
-                        <List.Item key={record.name}>
-                          <FileImageCard
-                            record={record}
-                            selected={selectedImageNames.includes(record.name)}
-                            deletingFileName={deletingFileName}
-                            onDelete={handleDeleteFile}
-                            onToggleSelect={toggleSelectedImage}
-                          />
-                        </List.Item>
-                      )}
-                    />
-                  ) : (
-                    <Empty description="当前目录下暂无图片" />
+            <div className="file-page-tree-scroll">
+              <Tree
+                showLine={{ showLeafIcon: false }}
+                blockNode
+                treeData={treeData}
+                selectedKeys={[selectedKey]}
+                expandedKeys={expandedKeys}
+                onExpand={(keys) => setExpandedKeys(keys)}
+                onSelect={(keys) => {
+                  const nextKey = keys?.[0] || ROOT_KEY;
+                  setSelectedKey(nextKey);
+                }}
+              />
+            </div>
+          </div>
+        </Col>
+
+        <Col xs={24} md={16} lg={17} xl={18}>
+          {/* 右侧图片管理区域 */}
+          <div className="file-page-content">
+            <div className="file-page-toolbar">
+              <Space size={4} wrap>
+                <Upload
+                  accept="image/*"
+                  beforeUpload={(file) => {
+                    if (!file.type || !file.type.startsWith('image/')) {
+                      message.warning('只能上传图片文件');
+                      return Upload.LIST_IGNORE;
+                    }
+                    setSelectedFile(file);
+                    return false;
+                  }}
+                  maxCount={1}
+                  showUploadList={selectedFile ? [{ uid: selectedFile.uid || selectedFile.name, name: selectedFile.name, status: 'done' }] : false}
+                  onRemove={() => setSelectedFile(null)}
+                >
+                  <Button size="small" icon={<UploadOutlined />}>选择图片</Button>
+                </Upload>
+
+                <Button size="small" type="primary" onClick={handleUpload} loading={uploading}>上传到当前目录</Button>
+                <Button
+                  size="small"
+                  disabled={!selectedImageNames.length}
+                  onClick={() => setMoveModalVisible(true)}
+                >
+                  移动到新目录
+                </Button>
+                <Button size="small" icon={<ReloadOutlined />} onClick={refreshAll} loading={filesLoading || treeLoading}>刷新</Button>
+                <Button size="small" onClick={toggleSelectAll}>
+                  {filteredFiles.length > 0 && filteredFiles.every((item) => selectedImageNames.includes(item.name)) ? '全不选' : '全选'}
+                </Button>
+              </Space>
+
+              <Text type="secondary" className="file-page-meta-text">
+                共 {filteredFiles.length} 项 / 已选 {selectedImageNames.length} 张
+              </Text>
+            </div>
+
+            <div className="file-page-scroll-panel">
+              {filteredFiles.length > 0 ? (
+                <List
+                  grid={{ gutter: 12, xs: 2, sm: 2, md: 3, lg: 3, xl: 4 }}
+                  dataSource={filteredFiles}
+                  loading={filesLoading}
+                  renderItem={(record) => (
+                    <List.Item key={record.name}>
+                      <FileImageCard
+                        record={record}
+                        selected={selectedImageNames.includes(record.name)}
+                        deletingFileName={deletingFileName}
+                        onDelete={handleDeleteFile}
+                        onToggleSelect={toggleSelectedImage}
+                      />
+                    </List.Item>
                   )}
-                </div>
-              </div>
-            </Card>
-          </Col>
-        </Row>
-      </Space>
+                />
+              ) : (
+                <Empty description="当前目录下暂无图片" />
+              )}
+            </div>
+          </div>
+        </Col>
+      </Row>
       <Modal
         title="选择目标目录"
         open={moveModalVisible}
@@ -522,7 +527,7 @@ const FilePage = () => {
           />
         </div>
       </Modal>
-    </Card>
+    </div>
   );
 };
 

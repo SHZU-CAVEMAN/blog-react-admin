@@ -12,6 +12,9 @@
         margin: 0;
         padding: 0;
         list-style: none;
+        /* 宽度刚好包住所有标签，底部横线只延伸到最后一个标签处；
+           用内阴影绘制，与标签自身底边框重合，不会叠成双线也不占布局高度 */
+        box-shadow: inset 0 -1px 0 #d9d9d9;
     }
 
     > ol > li {
@@ -178,6 +181,10 @@ body.theme-dark .crumb-label:hover {
 }
 
 /* 暗黑主题下箭头样式 */
+body.theme-dark .body-breadcrumb > ol {
+    box-shadow: inset 0 -1px 0 #434343;
+}
+
 body.theme-dark .breadcrumb-arrow {
     border-color: #434343;
     background: #1f1f1f;
