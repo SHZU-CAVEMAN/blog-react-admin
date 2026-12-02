@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { message } from "antd";
 import { loginUser, sendEmailCode } from "@/api/user";
+import { getSiteSettings } from "@/api/setting";
 import "./index.less"
 import logoImg from "@/assets/logoimage.png"; 
 
@@ -30,6 +31,25 @@ const Login = () => {
     // 验证码倒计时
     const [countDown, setCountDown] = useState(0);
     const [sending, setSending] = useState(false);
+    // 后台登录页背景图（来自「基础设置」，未配置时使用 less 里的默认图）
+    const [loginBgUrl, setLoginBgUrl] = useState("");
+
+    useEffect(() => {
+        let cancelled = false;
+        getSiteSettings()
+            .then((data) => {
+                if (!cancelled) {
+                    const bgFileId = data?.admin_login_bg_file_id;
+                    setLoginBgUrl(bgFileId ? `/api/files/${bgFileId}` : "");
+                }
+            })
+            .catch(() => {
+                // 读取失败时静默回退到默认背景，不影响登录
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // 输入变化
     const handleChange = (e) => {
@@ -148,7 +168,10 @@ const Login = () => {
     };
 
     return (
-        <div className="login-page-bg">
+        <div
+            className="login-page-bg"
+            style={loginBgUrl ? { backgroundImage: `url("${loginBgUrl}")` } : undefined}
+        >
         <div style={{
                 maxWidth: "400px",
                 margin: "100px auto",

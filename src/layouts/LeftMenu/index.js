@@ -9,6 +9,7 @@ import {
     // PictureOutlined,
     PieChartOutlined,
     NotificationOutlined,
+    SettingOutlined,
 } from '@ant-design/icons';  //antd的图标就是一个组件
 import {  Menu } from 'antd';
 import { useNavigate, useLocation } from "react-router-dom";
@@ -54,6 +55,7 @@ const LeftMenu = ({collapsed}) => {
             ]));
             // baseItems.splice(7, 0, getItem('图片管理', '/picture', <PictureOutlined />));
             baseItems.splice(7, 0, getItem('文件管理', '/file', <FolderOpenOutlined />));
+            baseItems.splice(8, 0, getItem('基础设置', '/setting', <SettingOutlined />));
             return baseItems;
         }
 

@@ -19,6 +19,7 @@ const routeLabelMap = {
     '/friendLink/category': '友链分类管理',
     '/picture': '图片管理',
     '/file': '文件管理',
+    '/setting': '基础设置',
 };
 
 // 根据路由路径获取对应的显示文本，如果没有映射则返回路径本身

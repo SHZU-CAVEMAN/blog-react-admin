@@ -50,3 +50,31 @@ export const uploadFileToDirectory = (file, dirPath = '') => {
 export const deleteDirectoryPicture = (id = '') => {
   return service.delete(`/file-upload/files/${id}`);
 };
+
+// 查询 files 表全部图片（分页拉全量），用于设置页按 id / 名称选图
+export const getAllPictureFiles = async () => {
+  const pageSize = 200;
+  const all = [];
+  let page = 1;
+  let total = 0;
+
+  do {
+    const res = await service.get('/files', { params: { page, pageSize } });
+    const data = res?.data || {};
+    const list = Array.isArray(data.list) ? data.list : [];
+    all.push(...list);
+    total = Number(data.total || 0);
+    page += 1;
+    if (!list.length) {
+      break;
+    }
+  } while (all.length < total);
+
+  return all
+    .filter((item) => String(item.mime_type || '').startsWith('image/'))
+    .map((item) => ({
+      id: item.id,
+      name: item.original_name || item.stored_name,
+      url: `/api/files/${item.id}`,
+    }));
+};

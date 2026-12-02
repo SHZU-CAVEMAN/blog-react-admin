@@ -12,6 +12,7 @@ import ArticleList from "@/pages/article/list";
 import ArticleCategory from "@/pages/article/category";
 import Picture from "@/pages/picture";
 import FilePage from "@/pages/file";
+import Setting from "@/pages/setting";
 
 import Message from "@/pages/message";
 import Comment from "@/pages/comment";
@@ -47,6 +48,7 @@ const router = createBrowserRouter([
       { path: "friendLink/category", element: <LinkCategory /> },
       { path: "picture", element: <Picture /> },
       { path: "file", element: <FilePage /> },
+      { path: "setting", element: <Setting /> },
     ]
   },
   {

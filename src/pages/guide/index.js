@@ -8,10 +8,10 @@ import {
   NotificationOutlined,
   RightOutlined,
 } from '@ant-design/icons';
-import { Button, Card, Col, Row, Space, Steps, Tag, Typography } from 'antd';
+import { Button, Card, Col, Row, Space, Steps, Typography } from 'antd';
 import './index.less';
 
-const { Paragraph, Text, Title } = Typography;
+const { Paragraph, Title } = Typography;
 
 const Guide = () => {
   const navigate = useNavigate();
@@ -86,10 +86,6 @@ const Guide = () => {
     <div className="guide-page">
       <Card className="guide-hero" bordered={false}>
         <div className="guide-hero__content">
-          <Space size={12} wrap>
-            <Tag color="blue">Guide</Tag>
-            <Tag color="gold">Blog Admin</Tag>
-          </Space>
           <Title level={2}>博客后台使用引导</Title>
           <Paragraph>
             这个页面的作用不是展示数据，而是告诉你这个后台主要能做什么、常用操作顺序是什么，以及下一步该去哪个页面继续工作。
@@ -152,12 +148,6 @@ const Guide = () => {
                 </Button>
               ))}
             </Space>
-            <div className="guide-note-box">
-              <Text strong>使用建议</Text>
-              <Paragraph>
-                如果你是第一次进后台，优先进入分类管理和文章发布两个模块，这样后面的文章列表、首页统计和互动管理都会更顺手。
-              </Paragraph>
-            </div>
           </Card>
         </Col>
       </Row>
