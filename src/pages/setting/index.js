@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Form, Input, message } from 'antd';
 import { getSiteSettings, updateSiteSettings } from '@/api/setting';
 import ImagePickerField from '@/components/ImagePickerField';
@@ -9,7 +9,7 @@ const Setting = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     try {
       setLoading(true);
       const data = await getSiteSettings();
@@ -24,11 +24,11 @@ const Setting = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [form]);
 
   useEffect(() => {
     loadSettings();
-  }, []);
+  }, [loadSettings]);
 
   const handleSubmit = async (values) => {
     try {
