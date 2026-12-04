@@ -21,6 +21,10 @@ import LinkCategory from "@/pages/linkCategory";
 
 import Login from "@/pages/login";
 
+// 后台管理端部署在 https://cavetop.fun/login 子路径下，
+// basename 让内部路由 "/" 对应浏览器地址 /login
+const BASENAME = "/login";
+
 // createBrowserRouter返回一个路由配置对象
 const router = createBrowserRouter([
   {
@@ -55,6 +59,6 @@ const router = createBrowserRouter([
     path: "login", 
     element: <Login /> ,
   }
-]);
+], { basename: BASENAME });
 
 export default router;
