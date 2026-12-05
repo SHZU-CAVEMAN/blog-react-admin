@@ -28,6 +28,39 @@
   min-height: 0;
 }
 
+/* 配置项按功能区划分为独立区块，用浅背景区分层次 */
+.setting-section {
+  padding: 14px 16px;
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+
+  & + & {
+    margin-top: 12px;
+  }
+}
+
+body.theme-dark .setting-section {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.setting-section-title {
+  margin: 0 0 12px;
+  color: #1f1f1f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+body.theme-dark .setting-section-title {
+  color: #e9eaec;
+}
+
+.setting-section .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+
 /* 三个图片配置项三等分占满整行，两端对齐 */
 .setting-image-group {
   display: grid;
@@ -35,12 +68,23 @@
   gap: 8px 16px;
 
   .ant-form-item {
-    margin-bottom: 16px;
+    margin-bottom: 0;
   }
 }
 
 @media (max-width: 767px) {
   .setting-image-group {
     grid-template-columns: 1fr;
+  }
+}
+
+/* 两个开关配置项横向排列 */
+.setting-switch-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 48px;
+
+  .ant-form-item {
+    margin-bottom: 12px;
   }
 }
